@@ -1,0 +1,14 @@
+# Gerados ou de terceiros
+dist
+dist-*
+coverage
+test-results
+playwright-report
+node_modules
+package-lock.json
+supabase/instalar-tudo.sql
+public/_headers
+public/_redirects
+*.zip
+*.html
+!index.html

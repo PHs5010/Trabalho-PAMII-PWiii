@@ -1,0 +1,253 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/*
+ * ============================================================================
+ * Design system — Achados e Perdidos Digital
+ * ----------------------------------------------------------------------------
+ * Conceito: minimalista limpo.
+ *   - Fundo branco, texto quase preto e uma escala de cinzas neutros.
+ *   - Um único acento: verde (#15803d), usado com parcimônia (foco, item ativo,
+ *     selo "Encontrado", gráficos, detalhe da marca).
+ *   - Linhas finas no lugar de sombras e caixas; muito espaço em branco.
+ * Tipografia: Arial em todo o site (fonte do sistema: carrega instantaneamente,
+ * funciona sem internet e é familiar em documentos escolares). Títulos em negrito.
+ *
+ * Tema claro em :root; tema escuro automático (prefers-color-scheme) ou
+ * forçado com data-theme="dark". Todas as combinações de texto/fundo foram
+ * conferidas para contraste WCAG AA (>= 4,5:1) nos dois temas.
+ * ============================================================================
+ */
+
+:root {
+  --radius: 0.5rem;
+
+  /* Superfícies e texto */
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --superficie: #fafafa; /* faixas e áreas de fundo levemente destacadas */
+
+  /* Neutros */
+  --primary: #0a0a0a; /* botões principais em preto */
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #5c5f66;
+  --accent: #f4f4f5; /* fundo de hover */
+  --accent-foreground: #0a0a0a;
+
+  /* Acento único */
+  --verde: #15803d;
+  --verde-fundo: #ecfdf3;
+  --destaque: #15803d;
+  --destaque-foreground: #ffffff;
+
+  /* Estados (semânticos) */
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --sucesso: #15803d;
+  --sucesso-fundo: #ecfdf3;
+  --alerta: #8a5600;
+  --alerta-fundo: #fef7e6;
+  --info: #1e40af;
+  --info-fundo: #eff4ff;
+  --perdido: #3f3f46;
+  --perdido-fundo: #f4f4f5;
+
+  /* Linhas e foco */
+  --border: #e7e7ea;
+  --input: #d4d4d8;
+  --ring: #15803d;
+  --sombra: 0 0 #0000; /* sem sombras: a separação é feita por linhas finas */
+
+  /* Rodapé */
+  --rodape: #fafafa;
+  --rodape-foreground: #0a0a0a;
+  --rodape-muted: #5c5f66;
+
+  /* Gráficos (validados: faixa de luminosidade, croma e contraste >= 3:1) */
+  --grafico: #16a34a;
+  --grade: #ececee;
+}
+
+/* Tema escuro: segue o sistema, salvo escolha explícita de tema claro. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --background: #0a0a0a;
+    --foreground: #fafafa;
+    --card: #111111;
+    --card-foreground: #fafafa;
+    --popover: #141414;
+    --popover-foreground: #fafafa;
+    --superficie: #111111;
+    --primary: #fafafa;
+    --primary-foreground: #0a0a0a;
+    --secondary: #1c1c1e;
+    --secondary-foreground: #f4f4f5;
+    --muted: #1c1c1e;
+    --muted-foreground: #a1a1aa;
+    --accent: #1c1c1e;
+    --accent-foreground: #fafafa;
+    --verde: #4ade80;
+    --verde-fundo: #0f2a1a;
+    --destaque: #4ade80;
+    --destaque-foreground: #0a0a0a;
+    --destructive: #f87171;
+    --destructive-foreground: #0a0a0a;
+    --sucesso: #4ade80;
+    --sucesso-fundo: #0f2a1a;
+    --alerta: #fbbf24;
+    --alerta-fundo: #2a2006;
+    --info: #93b4ff;
+    --info-fundo: #121a33;
+    --perdido: #d4d4d8;
+    --perdido-fundo: #1f1f22;
+    --border: #232326;
+    --input: #3a3a3f;
+    --ring: #4ade80;
+    --rodape: #0a0a0a;
+    --rodape-foreground: #fafafa;
+    --rodape-muted: #a1a1aa;
+    --grafico: #16a34a;
+    --grade: #232326;
+    color-scheme: dark;
+  }
+}
+
+/* Mesmos valores do bloco acima, para a escolha explícita de tema escuro. */
+:root[data-theme='dark'] {
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --card: #111111;
+  --card-foreground: #fafafa;
+  --popover: #141414;
+  --popover-foreground: #fafafa;
+  --superficie: #111111;
+  --primary: #fafafa;
+  --primary-foreground: #0a0a0a;
+  --secondary: #1c1c1e;
+  --secondary-foreground: #f4f4f5;
+  --muted: #1c1c1e;
+  --muted-foreground: #a1a1aa;
+  --accent: #1c1c1e;
+  --accent-foreground: #fafafa;
+  --verde: #4ade80;
+  --verde-fundo: #0f2a1a;
+  --destaque: #4ade80;
+  --destaque-foreground: #0a0a0a;
+  --destructive: #f87171;
+  --destructive-foreground: #0a0a0a;
+  --sucesso: #4ade80;
+  --sucesso-fundo: #0f2a1a;
+  --alerta: #fbbf24;
+  --alerta-fundo: #2a2006;
+  --info: #93b4ff;
+  --info-fundo: #121a33;
+  --perdido: #d4d4d8;
+  --perdido-fundo: #1f1f22;
+  --border: #232326;
+  --input: #3a3a3f;
+  --ring: #4ade80;
+  --rodape: #0a0a0a;
+  --rodape-foreground: #fafafa;
+  --rodape-muted: #a1a1aa;
+  --grafico: #16a34a;
+  --grade: #232326;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: Arial, 'Helvetica Neue', Helvetica, 'Liberation Sans', sans-serif;
+  --font-display: var(--font-sans);
+
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 6px);
+
+  --shadow-cartao: var(--sombra);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-superficie: var(--superficie);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-verde: var(--verde);
+  --color-verde-fundo: var(--verde-fundo);
+  --color-destaque: var(--destaque);
+  --color-destaque-foreground: var(--destaque-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-sucesso: var(--sucesso);
+  --color-sucesso-fundo: var(--sucesso-fundo);
+  --color-alerta: var(--alerta);
+  --color-alerta-fundo: var(--alerta-fundo);
+  --color-info: var(--info);
+  --color-info-fundo: var(--info-fundo);
+  --color-perdido: var(--perdido);
+  --color-perdido-fundo: var(--perdido-fundo);
+  --color-rodape: var(--rodape);
+  --color-rodape-foreground: var(--rodape-foreground);
+  --color-rodape-muted: var(--rodape-muted);
+  --color-grafico: var(--grafico);
+  --color-grade: var(--grade);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  /* Títulos em Arial negrito, levemente mais justos para ficarem compactos. */
+  h1,
+  h2 {
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  h3 {
+    text-wrap: balance;
+  }
+
+  /* Foco sempre visível para navegação por teclado */
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
