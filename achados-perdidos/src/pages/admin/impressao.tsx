@@ -122,7 +122,8 @@ export function PaginaAdminImpressao() {
         titulo="Cartaz e etiquetas"
         descricao="Imprima um cartaz com QR Code para os corredores e etiquetas para os objetos guardados na secretaria."
       />
-      {import.meta.env.VITE_ROTEAMENTO === 'hash' && (
+      {/* Aberto com dois cliques (endereço file://): o celular não consegue abrir o QR Code */}
+      {window.location.protocol === 'file:' && (
         <Alert variant="alerta">
           <AlertDescription>
             Este arquivo está aberto direto do computador: os QR Codes só vão funcionar no celular depois que o site
