@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<title>Guia do Código</title>
+<meta name="description" content="Explicação do código do Achados e Perdidos Digital para estudar e apresentar ao professor.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: índice fixo à esquerda no computador; no celular, uma coluna só. Mesma identidade do site. */
+  :root {
+    --fundo: #ffffff;
+    --superficie: #f7f8f7;
+    --texto: #111312;
+    --suave: #565b58;
+    --linha: #e3e6e4;
+    --marca: #4f46e5;
+    --marca-fundo: #eef2ff;
+    --codigo-fundo: #f4f5f4;
+    --codigo-texto: #1f2421;
+    --comentario: #5f6b64;
+    --palavra: #8a2d6e;
+    --texto-codigo: #1d5d9b;
+    --fonte: Arial, 'Helvetica Neue', Helvetica, 'Liberation Sans', sans-serif;
+    --mono: ui-monospace, 'Cascadia Code', Consolas, 'Liberation Mono', monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      --fundo: #0d0f0e; --superficie: #151817; --texto: #f1f3f2; --suave: #a6ada9; --linha: #262b29;
+      --marca: #a5b4fc; --marca-fundo: #1e1b4b; --codigo-fundo: #151817; --codigo-texto: #e4e8e6;
+      --comentario: #8d978f; --palavra: #e29bd0; --texto-codigo: #8cc4ff; color-scheme: dark;
+    }
+  }
+  :root[data-theme='dark'] {
+    --fundo: #0d0f0e; --superficie: #151817; --texto: #f1f3f2; --suave: #a6ada9; --linha: #262b29;
+    --marca: #a5b4fc; --marca-fundo: #1e1b4b; --codigo-fundo: #151817; --codigo-texto: #e4e8e6;
+    --comentario: #8d978f; --palavra: #e29bd0; --texto-codigo: #8cc4ff; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--fundo); color: var(--texto); font-family: var(--fonte);
+    font-size: 16px; line-height: 1.6;
+  }
+  .pagina {
+    display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 3rem;
+    max-width: 72rem; margin: 0 auto; padding-block: 2.5rem 4rem;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  nav.indice { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 1.5rem); align-self: start; font-size: 0.875rem; }
+  nav.indice p { margin: 0 0 0.6rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--suave); }
+  nav.indice ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; counter-reset: s; }
+  nav.indice a { display: block; padding: 0.3rem 0.6rem; border-left: 2px solid var(--linha); color: var(--suave); text-decoration: none; }
+  nav.indice a:hover, nav.indice a:focus-visible { color: var(--texto); border-left-color: var(--marca); }
+  main { min-width: 0; max-width: 46rem; }
+  header.capa { border-bottom: 1px solid var(--linha); padding-bottom: 1.75rem; margin-bottom: 1rem; }
+  .selo { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.85rem; color: var(--suave); }
+  .selo::before { content: ''; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--marca); }
+  h1 { font-size: clamp(2rem, 5vw, 2.75rem); line-height: 1.1; margin: 0.6rem 0 0.8rem; letter-spacing: -0.02em; text-wrap: balance; }
+  h2 { font-size: 1.55rem; line-height: 1.2; margin: 0 0 0.75rem; letter-spacing: -0.01em; text-wrap: balance; }
+  h3 { font-size: 1.05rem; margin: 1.6rem 0 0.4rem; }
+  p { margin: 0 0 0.9rem; }
+  .lead { font-size: 1.12rem; color: var(--suave); max-width: 40rem; }
+  section { padding-top: 2.5rem; scroll-margin-top: 1rem; }
+  a { color: var(--marca); }
+  code { overflow-wrap: anywhere; font-family: var(--mono); font-size: 0.88em; background: var(--codigo-fundo); padding: 0.1em 0.35em; border-radius: 4px; }
+  .arquivo { font-family: var(--mono); font-size: 0.8rem; color: var(--suave); margin: 1rem 0 0.35rem; display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; align-items: center; overflow-wrap: anywhere; }
+  .arquivo::before { content: 'arquivo'; font-family: var(--fonte); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--marca); }
+  pre {
+    margin: 0 0 1rem; padding: 1rem 1.1rem; overflow-x: auto; background: var(--codigo-fundo); color: var(--codigo-texto);
+    border: 1px solid var(--linha); border-radius: 8px; font-family: var(--mono); font-size: 0.82rem; line-height: 1.55; tab-size: 2;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+  .c { color: var(--comentario); font-style: italic; }
+  .k { color: var(--palavra); font-weight: 600; }
+  .s { color: var(--texto-codigo); }
+  .explica { border-left: 3px solid var(--marca); background: var(--marca-fundo); padding: 0.8rem 1rem; border-radius: 0 8px 8px 0; margin: 0 0 1rem; }
+  .explica strong { display: block; margin-bottom: 0.2rem; }
+  .explica p:last-child { margin: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  .tabela { overflow-x: auto; margin: 0 0 1rem; border: 1px solid var(--linha); border-radius: 8px; }
+  th, td { text-align: left; vertical-align: top; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--linha); }
+  tr:last-child td { border-bottom: 0; }
+  th { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--suave); background: var(--superficie); }
+  td:first-child { font-weight: 700; white-space: nowrap; }
+  /* Roteiro: a ordem e o tempo são informação, por isso a numeração. */
+  ol.roteiro { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; counter-reset: passo; }
+  ol.roteiro li { counter-increment: passo; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; gap: 0.8rem; align-items: baseline; padding: 0.8rem 1rem; border: 1px solid var(--linha); border-radius: 8px; }
+  ol.roteiro li::before { content: counter(passo); font-weight: 700; color: var(--marca); font-size: 1.1rem; }
+  ol.roteiro .tempo { font-size: 0.8rem; color: var(--suave); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  ol.roteiro b { display: block; }
+  ol.roteiro span.d { color: var(--suave); font-size: 0.93rem; }
+  /* Diagrama da arquitetura feito com grid, para abrir sem internet. */
+  .arquitetura { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0.75rem; align-items: center; margin: 1rem 0 1.25rem; }
+  .caixa { border: 1px solid var(--linha); border-radius: 8px; padding: 0.85rem 1rem; background: var(--superficie); }
+  .caixa b { display: block; margin-bottom: 0.25rem; }
+  .caixa small { color: var(--suave); display: block; line-height: 1.45; }
+  .caixa.destaque { border-color: var(--marca); }
+  .seta { color: var(--marca); font-weight: 700; font-size: 1.3rem; text-align: center; }
+  .pilha { display: grid; gap: 0.6rem; }
+  /* Fluxo do pedido: etapas em sequência. */
+  ol.fluxo { list-style: none; margin: 1rem 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; counter-reset: f; }
+  ol.fluxo li { counter-increment: f; border: 1px solid var(--linha); border-radius: 8px; padding: 0.7rem; font-size: 0.85rem; line-height: 1.35; background: var(--superficie); }
+  ol.fluxo li::before { content: counter(f); display: block; font-weight: 700; color: var(--marca); margin-bottom: 0.2rem; }
+  ol.fluxo code { font-size: 0.75rem; word-break: break-word; }
+  .arvore { font-family: var(--mono); font-size: 0.82rem; line-height: 1.7; }
+  .arvore .n { color: var(--comentario); }
+  details.pergunta { border: 1px solid var(--linha); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 0.5rem; }
+  details.pergunta summary { cursor: pointer; font-weight: 700; }
+  details.pergunta p { margin: 0.6rem 0 0; color: var(--suave); }
+  dl.glossario { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 0.5rem 1rem; margin: 0; }
+  dl.glossario dt { font-weight: 700; }
+  dl.glossario dd { margin: 0; color: var(--suave); }
+  footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--linha); color: var(--suave); font-size: 0.85rem; }
+  :focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+  @media (max-width: 860px) {
+    .pagina { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block: 1.5rem 3rem; }
+    nav.indice { position: static; border: 1px solid var(--linha); border-radius: 8px; padding: 0.9rem; }
+    nav.indice ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    ol.fluxo { grid-template-columns: minmax(0, 1fr); }
+    .arquitetura { grid-template-columns: minmax(0, 1fr); }
+    .seta { transform: rotate(90deg); }
+    dl.glossario { grid-template-columns: minmax(0, 1fr); }
+    dl.glossario dd { margin-bottom: 0.5rem; }
+    ol.roteiro li { grid-template-columns: 2rem minmax(0, 1fr); }
+    ol.roteiro .tempo { grid-column: 2; }
+  }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<div class="pagina">
+  <nav class="indice" aria-label="Índice">
+    <p>Neste guia</p>
+    <ol>
+      <li><a href="#resumo">Resumo</a></li>
+      <li><a href="#roteiro">Roteiro da apresentação</a></li>
+      <li><a href="#tecnologias">Tecnologias</a></li>
+      <li><a href="#arquitetura">Como as partes se ligam</a></li>
+      <li><a href="#pastas">Mapa das pastas</a></li>
+      <li><a href="#montagem">Como o site é montado</a></li>
+      <li><a href="#exemplo">Exemplo: pedir um objeto</a></li>
+      <li><a href="#seguranca">Segurança</a></li>
+      <li><a href="#demonstracao">Modo demonstração</a></li>
+      <li><a href="#testes">Testes</a></li>
+      <li><a href="#perguntas">Perguntas da apresentação</a></li>
+      <li><a href="#glossario">Glossário</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="capa" id="resumo">
+      <span class="selo">Achados e Perdidos Digital · Projeto escolar</span>
+      <h1>Guia do código</h1>
+      <p class="lead">
+        Um site para a escola registrar, buscar e devolver objetos perdidos. Quem encontra entrega na secretaria e
+        registra; quem perdeu procura e pede o objeto; a secretaria confere e faz a entrega presencial.
+      </p>
+      <p>
+        Este guia explica o código em linguagem simples, na ordem certa para estudar e para apresentar. Os trechos de
+        código vêm do projeto real, com o caminho do arquivo onde estão; alguns foram resumidos com “...” ou ganharam comentários explicativos.
+      </p>
+    </header>
+
+    <section id="roteiro" aria-labelledby="t-roteiro">
+      <h2 id="t-roteiro">Roteiro da apresentação</h2>
+      <p>Comece pelo problema e pela demonstração. Abra o código só depois, seguindo um exemplo do começo ao fim.</p>
+      <ol class="roteiro">
+        <li><div><b>O problema</b><span class="d">Objetos se perdem, ninguém sabe onde estão e não há controle de quem retirou.</span></div><span class="tempo">1 min</span></li>
+        <li><div><b>Demonstração ao vivo</b><span class="d">Abra <code>entrega/achados-perdidos-demonstracao.html</code>. Entre como Ana, peça um objeto; entre como Secretaria, aprove e confirme a devolução.</span></div><span class="tempo">4 min</span></li>
+        <li><div><b>Como o código está organizado</b><span class="d">Mostre o mapa das pastas e a ideia de “páginas, funcionalidades e banco”.</span></div><span class="tempo">3 min</span></li>
+        <li><div><b>Um exemplo do começo ao fim</b><span class="d">Siga o pedido de recuperação: tela → validação → banco → notificação.</span></div><span class="tempo">3 min</span></li>
+        <li><div><b>Segurança e testes</b><span class="d">As regras ficam no banco; mais de 300 testes automáticos conferem tudo.</span></div><span class="tempo">2 min</span></li>
+        <li><div><b>Limitações e próximos passos</b><span class="d">Use <code>docs/tecnico/limitacoes.md</code>: e-mails reais, teste com servidor Supabase real.</span></div><span class="tempo">1 min</span></li>
+      </ol>
+      <p style="margin-top:1rem">Contas da demonstração (senha <code>Demo12345</code>): <code>secretaria@demo.invalid</code> (administração), <code>ana@demo.invalid</code> e <code>bruno@demo.invalid</code> (alunos).</p>
+    </section>
+
+    <section id="tecnologias" aria-labelledby="t-tec">
+      <h2 id="t-tec">Tecnologias, em uma frase cada</h2>
+      <div class="tabela">
+        <table>
+          <thead><tr><th>Tecnologia</th><th>Para que serve no projeto</th></tr></thead>
+          <tbody>
+            <tr><td>React</td><td>Monta as telas em pedaços reaproveitáveis chamados <em>componentes</em> (um botão, um card, um formulário).</td></tr>
+            <tr><td>TypeScript</td><td>JavaScript com tipos: avisa erros antes de o site rodar (por exemplo, usar um campo que não existe).</td></tr>
+            <tr><td>Vite</td><td>Ferramenta que roda o site no computador durante o desenvolvimento e gera a versão final.</td></tr>
+            <tr><td>Tailwind CSS</td><td>Estilo visual escrito direto no componente, com classes como <code>text-lg</code> e <code>border</code>.</td></tr>
+            <tr><td>React Router</td><td>Liga cada endereço (<code>/objetos</code>, <code>/termos</code>) à página certa.</td></tr>
+            <tr><td>TanStack Query</td><td>Busca dados do banco, guarda em cache e recarrega quando algo muda.</td></tr>
+            <tr><td>React Hook Form + Zod</td><td>Controla os formulários e valida o que foi digitado, com mensagens em português.</td></tr>
+            <tr><td>Supabase</td><td>Serviço com banco PostgreSQL, login e armazenamento de fotos.</td></tr>
+            <tr><td>PostgreSQL + RLS</td><td>O banco de dados. RLS são regras que decidem, linha por linha, quem pode ver cada dado.</td></tr>
+            <tr><td>Vitest e Playwright</td><td>Testes automáticos: o primeiro testa partes do código; o segundo usa o site num navegador de verdade.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="arquitetura" aria-labelledby="t-arq">
+      <h2 id="t-arq">Como as partes se ligam</h2>
+      <p>O site não tem um servidor próprio. O navegador conversa direto com o banco, e o banco decide o que cada pessoa pode fazer.</p>
+      <div class="arquitetura" role="img" aria-label="O navegador envia pedidos ao Supabase, ou ao modo demonstração quando não há Supabase configurado.">
+        <div class="caixa destaque"><b>Navegador</b><small>Telas em React. Valida formulários e mostra os dados, mas não decide permissões.</small></div>
+        <div class="seta" aria-hidden="true">→</div>
+        <div class="pilha">
+          <div class="caixa"><b>Supabase (uso real)</b><small>Login, banco PostgreSQL com regras RLS e fotos. É a fonte da verdade.</small></div>
+          <div class="caixa"><b>Modo demonstração</b><small>Sem Supabase: um banco de exemplo dentro do navegador, com as mesmas regras.</small></div>
+        </div>
+      </div>
+      <div class="explica">
+        <strong>A ideia principal</strong>
+        <p>As regras importantes (quem pode aprovar um pedido, quem vê o quê) ficam no banco. Mesmo que alguém altere o site no próprio navegador, o banco recusa o que não é permitido.</p>
+      </div>
+    </section>
+
+    <section id="pastas" aria-labelledby="t-pastas">
+      <h2 id="t-pastas">Mapa das pastas</h2>
+      <p>Cada pasta principal tem um arquivo <code>LEIA-ME.md</code> explicando o que há dentro.</p>
+      <pre class="arvore"><code>achados-perdidos/
+├── entrega/        <span class="n">o site em um arquivo (dois cliques) e este guia</span>
+├── src/            <span class="n">código do site</span>
+│   ├── main.tsx    <span class="n">ponto de entrada</span>
+│   ├── app/        <span class="n">aplicação e lista de páginas (rotas)</span>
+│   ├── pages/      <span class="n">telas: publico/, auth/, usuario/, admin/</span>
+│   ├── features/   <span class="n">regras de cada assunto: itens/, solicitacoes/, conversas/, impressao/...</span>
+│   ├── components/ <span class="n">peças visuais reaproveitadas</span>
+│   ├── lib/        <span class="n">conexão com o banco, erros, rótulos</span>
+│   ├── demo/       <span class="n">modo demonstração e fotos de exemplo</span>
+│   └── styles/     <span class="n">cores, fonte e temas</span>
+├── supabase/       <span class="n">banco de dados: migrations/ em ordem e functions/ (e-mail)</span>
+├── tests/          <span class="n">testes do banco, do navegador e do projeto</span>
+└── docs/           <span class="n">manuais e documentação técnica</span></code></pre>
+      <div class="explica">
+        <strong>Como explicar</strong>
+        <p>“As <b>páginas</b> são as telas que o usuário vê. As <b>features</b> guardam as regras de cada assunto. Os <b>components</b> são peças reaproveitadas, como botões. O <b>supabase</b> é onde os dados ficam guardados e protegidos.”</p>
+      </div>
+    </section>
+
+    <section id="montagem" aria-labelledby="t-mont">
+      <h2 id="t-mont">Como o site é montado</h2>
+      <p>Quando a página abre, o código roda nesta ordem.</p>
+
+      <h3>1. O ponto de entrada</h3>
+      <p class="arquivo">src/main.tsx</p>
+      <pre data-lang="ts"><code>import './styles/global.css'
+import App from './app/app'
+
+createRoot(document.getElementById('root')!).render(
+  &lt;StrictMode&gt;
+    &lt;App /&gt;
+  &lt;/StrictMode&gt;,
+)</code></pre>
+      <p>Procura a <code>&lt;div id="root"&gt;</code> no HTML e desenha a aplicação dentro dela.</p>
+
+      <h3>2. A aplicação</h3>
+      <p class="arquivo">src/app/app.tsx</p>
+      <pre data-lang="ts"><code>export default function App() {
+  return (
+    &lt;QueryClientProvider client={queryClient}&gt;   // cache dos dados
+      &lt;ProvedorAuth&gt;                               // quem está logado
+        &lt;RouterProvider router={router} /&gt;        // qual página mostrar
+      &lt;/ProvedorAuth&gt;
+      &lt;Toaster /&gt;                                  // avisos ("Pedido enviado!")
+    &lt;/QueryClientProvider&gt;
+  )
+}</code></pre>
+      <p>Cada “provedor” deixa um recurso disponível para todas as páginas: o cache de dados, a sessão do usuário e as rotas.</p>
+
+      <h3>3. As rotas</h3>
+      <p class="arquivo">src/app/router.tsx</p>
+      <pre data-lang="ts"><code>{ path: 'termos',
+  lazy: pagina(() =&gt; import('@/pages/publico/termos')) },
+{ path: 'objetos', lazy: pagina(() =&gt; import('@/pages/publico/objetos')) },</code></pre>
+      <p>Liga cada endereço a uma página. O <code>lazy</code> carrega a página só quando ela é aberta, deixando o site mais rápido.</p>
+    </section>
+
+    <section id="exemplo" aria-labelledby="t-ex">
+      <h2 id="t-ex">Exemplo completo: pedir um objeto de volta</h2>
+      <p>Siga este caso na apresentação. Ele passa por todas as camadas do sistema.</p>
+      <ol class="fluxo">
+        <li>Aluno preenche o formulário<br><code>solicitar-recuperacao.tsx</code></li>
+        <li>Zod valida os campos<br><code>esquemas.ts</code></li>
+        <li>Pedido vai ao banco<br><code>rpc.ts</code></li>
+        <li>Banco confere as regras e grava<br><code>solicitar_recuperacao</code></li>
+        <li>Secretaria aprova; aluno é avisado<br><code>decidir_solicitacao</code></li>
+      </ol>
+
+      <h3>Passo 1 e 2: o formulário e a validação</h3>
+      <p class="arquivo">src/features/solicitacoes/esquemas.ts</p>
+      <pre data-lang="ts"><code>export const esquemaSolicitacao = z.object({
+  justificativa: texto(10, 1000, 'Justificativa'),
+  caracteristicas: texto(10, 1000, 'Características'),
+  confirmacao: z.boolean().refine((v) =&gt; v, 'Confirme que as informações são verdadeiras.'),
+})</code></pre>
+      <p>Define as regras do formulário: cada texto precisa ter de 10 a 1000 caracteres, e a caixa de confirmação é obrigatória. Se algo estiver errado, a mensagem aparece embaixo do campo, antes de enviar.</p>
+
+      <h3>Passo 3: enviar ao banco</h3>
+      <p class="arquivo">src/pages/usuario/solicitar-recuperacao.tsx</p>
+      <pre data-lang="ts"><code>const enviar = useMutation({
+  mutationFn: (d: DadosSolicitacao) =&gt;
+    chamarRpc('solicitar_recuperacao', {
+      p_item: id!,
+      p_justificativa: d.justificativa.trim(),
+      p_caracteristicas: d.caracteristicas.trim(),
+    }),
+  onSuccess: (novoId) =&gt; {
+    toast.success('Pedido enviado! Acompanhe a análise por aqui.')
+    navegar(`/minhas-solicitacoes/${novoId}`, { replace: true })
+  },
+  onError: (e) =&gt; setErroGeral(mensagemErro(e)),
+})</code></pre>
+      <p><code>chamarRpc</code> chama uma <em>função do banco</em> pelo nome. Deu certo: mostra um aviso e abre a página do pedido. Deu erro: mostra a mensagem em português.</p>
+
+      <h3>Passo 4: o banco confere tudo</h3>
+      <p class="arquivo">supabase/migrations/20261106000700_fluxos_operacionais.sql</p>
+      <pre data-lang="sql"><code>create or replace function public.solicitar_recuperacao(p_item uuid, p_justificativa text, p_caracteristicas text)
+returns uuid
+language plpgsql
+security definer
+as $$
+declare
+  v_uid uuid := public.exigir_usuario_ativo();   -- precisa estar logado
+begin
+  -- Só objetos ENCONTRADOS podem ser pedidos.
+  if v_item.tipo &lt;&gt; 'encontrado' then
+    perform public.erro('estado_invalido', 'Só é possível pedir a recuperação de objetos encontrados.');
+  end if;
+  -- Quem registrou o objeto não pode pedir ele para si.
+  if v_item.criado_por = v_uid then
+    perform public.erro('estado_invalido', 'Você registrou este objeto e não pode pedir a recuperação dele.');
+  end if;
+
+  insert into public.solicitacoes (item_id, solicitante_id, justificativa, caracteristicas_informadas)
+  values (p_item, v_uid, btrim(p_justificativa), btrim(p_caracteristicas));
+
+  perform public.notificar_admins('solicitacao_recebida', 'Novo pedido de recuperação', ...);
+end;
+$$;</code></pre>
+      <div class="explica">
+        <strong>Por que a regra está no banco e não na tela?</strong>
+        <p>A tela pode ser alterada por quem entende de programação, mas o banco não. Por isso toda regra que protege alguém é verificada aqui, mesmo que a tela já tenha verificado antes.</p>
+      </div>
+
+      <h3>Passo 5: a secretaria decide</h3>
+      <p class="arquivo">supabase/migrations/20261106000700_fluxos_operacionais.sql</p>
+      <pre data-lang="sql"><code>v_admin uuid := public.exigir_admin();          -- só a administração
+
+update public.solicitacoes set status = 'aprovada' where id = p_id;
+update public.itens set status = 'em_devolucao' where id = v_item.id;
+perform public.registrar_auditoria('aprovar_solicitacao', 'solicitacoes', p_id::text, ...);
+perform public.notificar(v_solicitacao.solicitante_id, 'solicitacao_aprovada',
+  'Pedido aprovado: retire seu objeto', ...);</code></pre>
+      <p>Aprovar <b>não é entregar</b>: o objeto fica “em devolução” até a secretaria confirmar a entrega presencial. Cada ação fica registrada na auditoria, e o aluno recebe uma notificação.</p>
+    </section>
+
+    <section id="seguranca" aria-labelledby="t-seg">
+      <h2 id="t-seg">Segurança</h2>
+      <p>RLS (<em>Row Level Security</em>) são regras do PostgreSQL que filtram cada linha da tabela de acordo com quem está pedindo.</p>
+      <p class="arquivo">supabase/migrations/20261028000300_rls.sql</p>
+      <pre data-lang="sql"><code>-- Solicitações: o solicitante vê as próprias; admin vê todas.
+create policy solicitacoes_leitura on public.solicitacoes
+  for select to authenticated
+  using (solicitante_id = (select auth.uid()) or (select public.eh_admin()));</code></pre>
+      <p>Na prática: um aluno que tentar ler os pedidos de outro aluno recebe uma lista vazia, sem erro e sem vazamento.</p>
+      <h3>Outras proteções que vale citar</h3>
+      <div class="tabela">
+        <table>
+          <tbody>
+            <tr><td>Detalhes ocultos</td><td>Marcas e características que só o dono conhece não aparecem no anúncio. Servem para conferir quem é o dono.</td></tr>
+            <tr><td>Conversa protegida</td><td>O site não mostra quem registrou o anúncio. Quem perdeu e quem encontrou conversam só pelo site, vendo apenas o primeiro nome; telefone, e-mail e links são bloqueados pelo banco, há botão de denúncia e a secretaria pode ler e bloquear a conversa. A entrega continua na secretaria.</td></tr>
+            <tr><td>Fotos privadas</td><td>Ficam em armazenamento privado, com links temporários; a localização do celular é removida.</td></tr>
+            <tr><td>Auditoria</td><td>Toda ação da administração fica registrada e não pode ser apagada.</td></tr>
+            <tr><td>Chave pública</td><td>O site usa só a chave pública do Supabase. A chave secreta nunca aparece no código (um teste confere isso).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="demonstracao" aria-labelledby="t-demo">
+      <h2 id="t-demo">Modo demonstração</h2>
+      <p>Para apresentar sem servidor, o site detecta que não há Supabase configurado e usa um “banco” dentro do próprio navegador.</p>
+      <p class="arquivo">src/lib/supabase.ts</p>
+      <pre data-lang="ts"><code>// true quando o site não está ligado a um projeto Supabase
+export const modoDemonstracao = !ambiente
+
+export const supabase = ambiente
+  ? createClient(ambiente.supabaseUrl, ambiente.supabaseAnonKey)   // Supabase real
+  : clienteDemo                                                    // banco no navegador</code></pre>
+      <p>O resto do código não sabe a diferença: ele sempre usa <code>supabase</code>. As regras do banco foram reescritas em TypeScript em <code>src/demo/regras.ts</code>, com as mesmas mensagens. As fotos dos objetos de exemplo estão em <code>src/demo/fotos/</code>.</p>
+    </section>
+
+    <section id="testes" aria-labelledby="t-testes">
+      <h2 id="t-testes">Testes automáticos</h2>
+      <p>São mais de 300 testes que rodam sozinhos e conferem se tudo continua funcionando depois de cada mudança.</p>
+      <div class="tabela">
+        <table>
+          <thead><tr><th>Tipo</th><th>O que confere</th><th>Onde</th></tr></thead>
+          <tbody>
+            <tr><td>Banco</td><td>Permissões e regras no PostgreSQL real, inclusive tentativas proibidas.</td><td><code>tests/banco/</code></td></tr>
+            <tr><td>Telas</td><td>O que cada tela mostra e envia.</td><td><code>src/**/*.test.tsx</code></td></tr>
+            <tr><td>Navegador</td><td>O site aberto no Chrome, no computador e no celular, com acessibilidade.</td><td><code>tests/e2e/</code></td></tr>
+            <tr><td>Projeto</td><td>Nenhuma senha no código, cabeçalhos de segurança, padrões.</td><td><code>tests/projeto/</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="arquivo">tests/banco/db/seguranca.test.ts</p>
+      <pre data-lang="ts"><code>it('visitante não tem privilégio de escrita em nenhuma tabela', async () =&gt; {
+  // consulta as permissões do banco e espera uma lista vazia
+  expect(escrita).toEqual([])
+})</code></pre>
+      <p>Para rodar tudo: <code>npm run verificar</code> (formatação, erros, tipos, testes e build) e <code>npm run test:e2e</code> (navegador).</p>
+    </section>
+
+    <section id="perguntas" aria-labelledby="t-perg">
+      <h2 id="t-perg">Perguntas prováveis na apresentação</h2>
+      <details class="pergunta"><summary>Por que não guardar tudo direto no navegador?</summary><p>Porque qualquer pessoa poderia alterar os dados. O banco é a fonte da verdade e confere as permissões em cada pedido.</p></details>
+      <details class="pergunta"><summary>E se alguém mentir que é o dono?</summary><p>O pedido precisa descrever características ocultas, que a secretaria compara. A entrega é presencial, com documento, e fica registrada.</p></details>
+      <details class="pergunta"><summary>Não é perigoso deixar os alunos conversarem?</summary><p>Por isso a conversa é protegida: cada uma fica presa a um objeto, mostra só o primeiro nome, o banco recusa telefone, e-mail, link e rede social, tem limite de mensagens, botão de denúncia e a secretaria pode ler e bloquear. A entrega do objeto continua sendo na secretaria, com documento.</p></details>
+      <details class="pergunta"><summary>Como você sabe que funciona?</summary><p>Pelos mais de 300 testes automáticos, que incluem testes de segurança e de acessibilidade, e pela demonstração ao vivo.</p></details>
+      <details class="pergunta"><summary>Você usou inteligência artificial?</summary><p>Responda com honestidade. Se usou, diga que foi uma ferramenta e mostre que entende o código explicando o exemplo do pedido do começo ao fim.</p></details>
+      <details class="pergunta"><summary>O que você melhoraria?</summary><p>Publicar o site num servidor Supabase da escola com os avisos por e-mail ligados, receber notificações no celular (push) e aplicar o sistema por um semestre para medir a taxa de devolução.</p></details>
+    </section>
+
+    <section id="glossario" aria-labelledby="t-glos">
+      <h2 id="t-glos">Glossário</h2>
+      <dl class="glossario">
+        <dt>Componente</dt><dd>Pedaço reaproveitável da tela, como um botão ou um card.</dd>
+        <dt>Rota</dt><dd>Endereço de uma página, como <code>/objetos</code>.</dd>
+        <dt>Hook</dt><dd>Função do React que começa com <code>use</code> e dá um recurso à tela (dados, formulário, sessão).</dd>
+        <dt>RPC</dt><dd>Chamar uma função que está dentro do banco, pelo nome.</dd>
+        <dt>RLS</dt><dd>Regras do banco que decidem, linha por linha, quem pode ver cada dado.</dd>
+        <dt>Migração</dt><dd>Arquivo SQL que cria ou altera o banco. Elas são aplicadas em ordem, pelo número no nome.</dd>
+        <dt>Auditoria</dt><dd>Registro permanente de quem fez cada ação administrativa e quando.</dd>
+        <dt>Build</dt><dd>Transformar o código-fonte nos arquivos finais que o navegador abre.</dd>
+      </dl>
+    </section>
+
+    <footer>
+      Guia do código do Achados e Perdidos Digital. Trechos de código resumidos com “...” onde havia detalhes que não mudam a explicação; alguns comentários foram acrescentados só neste guia.
+    </footer>
+  </main>
+</div>
+
+<script>
+  // Colore os trechos de código: comentários, textos e palavras-chave (sem bibliotecas, funciona sem internet).
+  (function () {
+    var esc = function (t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }
+    var palavras = {
+      ts: 'import|from|export|default|function|const|return|async|await|it|expect',
+      sql: 'create|or|replace|function|returns|language|security|definer|as|declare|begin|end|if|then|perform|insert|into|values|update|set|where|select|policy|on|for|to|using|and'
+    }
+    document.querySelectorAll('pre[data-lang] code').forEach(function (bloco) {
+      var lang = bloco.parentElement.getAttribute('data-lang')
+      var comentario = lang === 'sql' ? '--[^\\n]*' : '\\/\\/[^\\n]*'
+      var re = new RegExp('(' + comentario + ')|(\'(?:[^\'\\n])*\'|`[^`]*`)|\\b(' + palavras[lang] + ')\\b', 'g')
+      var texto = bloco.textContent, saida = '', ultimo = 0, m
+      while ((m = re.exec(texto))) {
+        saida += esc(texto.slice(ultimo, m.index))
+        var classe = m[1] ? 'c' : m[2] ? 's' : 'k'
+        saida += '<span class="' + classe + '">' + esc(m[0]) + '</span>'
+        ultimo = re.lastIndex
+      }
+      bloco.innerHTML = saida + esc(texto.slice(ultimo))
+    })
+  })()
+</script>
+
+</body>
+</html>
