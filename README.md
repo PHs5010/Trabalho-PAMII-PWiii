@@ -15,21 +15,6 @@ alunos. Todo o código está na pasta [`achados-perdidos/`](achados-perdidos/).
 - Contas de exemplo (senha `Demo12345`): Secretaria (administração), Ana e Bruno (alunos). Há botões
   "Entrar como…" na tela de login.
 
-### Para entender o código
-
-Leia nesta ordem:
-
-1. [`achados-perdidos/entrega/guia-do-codigo.html`](achados-perdidos/entrega/guia-do-codigo.html): guia
-   explicado do projeto inteiro (tecnologias, pastas, um fluxo do começo ao fim com trechos de código,
-   segurança, testes e glossário). Baixe e abra no navegador.
-2. [`achados-perdidos/README.md`](achados-perdidos/README.md): visão geral, como rodar e como testar.
-3. Os arquivos `LEIA-ME.md` de cada pasta, que explicam o que há nela e a ordem de leitura:
-   [`src/`](achados-perdidos/src/LEIA-ME.md), [`src/pages/`](achados-perdidos/src/pages/LEIA-ME.md),
-   [`src/features/`](achados-perdidos/src/features/LEIA-ME.md), [`supabase/`](achados-perdidos/supabase/LEIA-ME.md)
-   e [`tests/`](achados-perdidos/tests/LEIA-ME.md).
-4. Os próprios arquivos de código: cada um começa com um comentário dizendo para que serve, e as partes
-   importantes têm comentários explicando o porquê.
-
 ### Tecnologias
 
 React + TypeScript + Vite (site), Tailwind CSS (visual, com modo claro e escuro), Supabase (banco
