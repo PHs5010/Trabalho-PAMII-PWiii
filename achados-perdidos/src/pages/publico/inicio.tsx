@@ -2,6 +2,7 @@
  * Página inicial: busca em destaque, atalhos para registrar, indicadores reais,
  * contato da secretaria, objetos encontrados recentemente, categorias e o passo a passo da recuperação.
  */
+import { useConfiguracoes } from '@/features/config/use-configuracoes'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Search } from 'lucide-react'
@@ -59,7 +60,7 @@ function BuscaDestaque() {
       </label>
       <div className="relative flex-1">
         <Search
-          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-500"
           aria-hidden="true"
         />
         <Input
@@ -69,10 +70,10 @@ function BuscaDestaque() {
           maxLength={100}
           onChange={(e) => setTexto(e.target.value)}
           placeholder="O que você está procurando?"
-          className="h-11 pl-10"
+          className="h-11 border-white/30 bg-white pl-10 text-slate-900 placeholder:text-slate-500"
         />
       </div>
-      <Button type="submit" size="lg">
+      <Button type="submit" size="lg" variant="claro">
         Buscar
       </Button>
     </form>
@@ -127,7 +128,7 @@ function Categorias() {
               >
                 <IconeCategoria
                   nome={c.icone}
-                  className="size-4 text-muted-foreground transition-colors group-hover:text-verde"
+                  className="size-4 text-muted-foreground transition-colors group-hover:text-marca"
                 />
                 <span className="flex-1 underline-offset-4 group-hover:underline">{c.nome}</span>
                 <span className="text-muted-foreground tabular-nums">
@@ -166,32 +167,38 @@ function UltimosEncontrados() {
 
 export function PaginaInicio() {
   useTituloPagina()
+  const { data: config } = useConfiguracoes()
+  const escola = config?.nome_instituicao && config.nome_instituicao !== 'Escola' ? config.nome_instituicao : null
   return (
     <>
-      <section className="border-b bg-superficie/60">
-        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 sm:py-12 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <section className="hero-gradiente">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:py-16 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
           <div>
-            <p className="mb-4 inline-flex items-center gap-2 text-sm text-muted-foreground">
-              <span className="size-1.5 rounded-full bg-verde" aria-hidden="true" />
-              Achados e Perdidos da escola
+            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-sm text-white backdrop-blur">
+              <span className="size-1.5 rounded-full bg-emerald-300" aria-hidden="true" />
+              {escola ? `Achados e Perdidos · ${escola}` : 'Achados e Perdidos da escola'}
             </p>
-            <h1 className="max-w-3xl text-4xl leading-[1.08] sm:text-5xl">
-              Perdeu ou encontrou algo <span className="text-verde">na escola</span>?
+            <h1 className="max-w-3xl text-4xl leading-[1.05] text-white sm:text-6xl">
+              Perdeu ou encontrou algo{' '}
+              <span className="bg-gradient-to-r from-sky-200 via-indigo-100 to-fuchsia-200 bg-clip-text text-transparent">
+                na escola
+              </span>
+              ?
             </h1>
-            <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-indigo-100">
               Registre objetos, pesquise com filtros e acompanhe a devolução com segurança e privacidade. Tudo em um só
               lugar.
             </p>
             <div className="mt-6 space-y-4">
               <BuscaDestaque />
               <div className="flex flex-wrap items-center gap-3">
-                <Button asChild>
+                <Button asChild variant="claro">
                   <Link to="/objetos/novo?tipo=perdido">Perdi um objeto</Link>
                 </Button>
-                <Button asChild variant="outline">
+                <Button asChild variant="contorno-claro">
                   <Link to="/objetos/novo?tipo=encontrado">Encontrei um objeto</Link>
                 </Button>
-                <Button asChild variant="link" className="text-muted-foreground hover:text-foreground">
+                <Button asChild variant="link" className="text-indigo-100 hover:text-white">
                   <Link to="/objetos">
                     Ver todos os objetos <ArrowRight />
                   </Link>
@@ -199,7 +206,7 @@ export function PaginaInicio() {
               </div>
             </div>
           </div>
-          <CartaoSecretaria className="bg-background" />
+          <CartaoSecretaria className="bg-card text-card-foreground shadow-2xl shadow-indigo-950/40" />
         </div>
       </section>
 

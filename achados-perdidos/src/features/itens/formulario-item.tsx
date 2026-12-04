@@ -371,7 +371,7 @@ export function FormularioItem({
 
       <section className="grid gap-4" aria-labelledby="secao-privado">
         <h2 id="secao-privado" className="flex items-center gap-2 text-2xl">
-          <Lock className="size-4 text-primary" aria-hidden="true" /> Informações privadas
+          <Lock className="size-4 text-marca" aria-hidden="true" /> Informações privadas
         </h2>
         <p className="-mt-2 text-sm text-muted-foreground">
           Visíveis apenas para você e para a administração da escola.

@@ -321,6 +321,7 @@ describe('configurações', () => {
     contato_email: '',
     contato_telefone: '',
     horario_atendimento: '',
+    endereco: '',
     atualizado_em: '',
   }
 
@@ -365,12 +366,14 @@ describe('configurações', () => {
     await userEvent.type(telefone, '(11) 3333-4444')
     await userEvent.type(screen.getByLabelText('E-mail da secretaria'), 'Secretaria@Escola.org')
     await userEvent.type(screen.getByLabelText('Horário de atendimento'), 'Seg. a sex., 7h às 17h')
+    await userEvent.type(screen.getByLabelText(/^Endereço da escola/), 'Rua das Flores, 10')
     await userEvent.click(screen.getByRole('button', { name: 'Salvar configurações' }))
     await waitFor(() => expect(chamadasDe('atualizar_configuracoes')).toHaveLength(1))
     expect(chamadasDe('atualizar_configuracoes')[0]).toMatchObject({
       p_contato_email: 'secretaria@escola.org',
       p_contato_telefone: '(11) 3333-4444',
       p_horario_atendimento: 'Seg. a sex., 7h às 17h',
+      p_endereco: 'Rua das Flores, 10',
     })
   })
 

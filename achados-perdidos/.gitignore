@@ -39,3 +39,8 @@ supabase/.branches
 dist-e2e
 dist-demo
 dist-arquivo
+dist-real
+
+# Supabase CLI (arquivos locais)
+supabase/.temp
+supabase/.branches

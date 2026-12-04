@@ -61,6 +61,20 @@ export async function listarMeusItens(usuarioId: string) {
   return data
 }
 
+/** Primeira foto de cada objeto (para miniaturas em listas). Retorna { idDoObjeto: caminho }. */
+export async function listarCapas(itemIds: string[]) {
+  if (itemIds.length === 0) return {}
+  const { data, error } = await obterSupabase()
+    .from('item_imagens')
+    .select('item_id, caminho_storage, ordem')
+    .in('item_id', itemIds)
+    .order('ordem')
+  if (error) throw error
+  const capas: Record<string, string> = {}
+  for (const img of data) capas[img.item_id] ??= img.caminho_storage
+  return capas
+}
+
 export async function obterDetalhesPrivados(itemId: string) {
   const { data, error } = await obterSupabase()
     .from('itens_detalhes_privados')

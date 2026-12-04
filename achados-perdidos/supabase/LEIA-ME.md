@@ -7,6 +7,8 @@ O banco é a **fonte da verdade**: quem pode ver e fazer o quê é decidido aqui
 | `migrations/`       | O banco em ordem de criação. O número no nome define a ordem.                                |
 | `instalar-tudo.sql` | Todas as migrações num arquivo só, para colar no SQL Editor do Supabase (gerado por script). |
 | `seed.sql`          | Dados de exemplo para testes. Nunca usar em produção.                                        |
+| `templates/`        | E-mails em português (confirmação, nova senha, troca de e-mail) para colar no painel.        |
+| `config.jsonc`      | Configuração do Supabase local (`npm run supabase:iniciar`), usada nos testes reais.         |
 
 Migrações, em ordem: `0100` tabelas · `0200` funções básicas e auditoria · `0300` permissões (RLS) ·
 `0400` fotos (storage) · `0500` categorias e locais iniciais · `0600` cadastro e busca de objetos ·

@@ -12,3 +12,5 @@ public/_redirects
 *.zip
 *.html
 !index.html
+supabase/.temp
+supabase/.branches

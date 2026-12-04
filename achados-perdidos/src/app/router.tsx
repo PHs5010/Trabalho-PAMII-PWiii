@@ -17,6 +17,8 @@ export const rotas: RouteObject[] = [
   {
     element: <LayoutRaiz />,
     errorElement: <ErroRota />,
+    // Nada a mostrar antes da primeira página carregar (evita o aviso do React Router).
+    hydrateFallbackElement: <></>,
     children: [
       { index: true, element: <PaginaInicio /> },
       {

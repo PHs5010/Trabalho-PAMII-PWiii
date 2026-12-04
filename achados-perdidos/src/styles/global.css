@@ -5,10 +5,10 @@
  * ============================================================================
  * Design system — Achados e Perdidos Digital
  * ----------------------------------------------------------------------------
- * Conceito: minimalista limpo.
+ * Conceito: moderno e limpo, com degradê índigo → violeta no topo da página inicial.
  *   - Fundo branco, texto quase preto e uma escala de cinzas neutros.
- *   - Um único acento: verde (#15803d), usado com parcimônia (foco, item ativo,
- *     selo "Encontrado", gráficos, detalhe da marca).
+ *   - Um único acento: índigo (#4f46e5), em botões, links, foco, gráficos e marca.
+ *   - Verde só como cor de estado ("Encontrado", sucesso).
  *   - Linhas finas no lugar de sombras e caixas; muito espaço em branco.
  * Tipografia: Arial em todo o site (fonte do sistema: carrega instantaneamente,
  * funciona sem internet e é familiar em documentos escolares). Títulos em negrito.
@@ -24,27 +24,27 @@
 
   /* Superfícies e texto */
   --background: #ffffff;
-  --foreground: #0a0a0a;
+  --foreground: #0f172a;
   --card: #ffffff;
-  --card-foreground: #0a0a0a;
+  --card-foreground: #0f172a;
   --popover: #ffffff;
-  --popover-foreground: #0a0a0a;
-  --superficie: #fafafa; /* faixas e áreas de fundo levemente destacadas */
+  --popover-foreground: #0f172a;
+  --superficie: #f6f7fb; /* faixas e áreas de fundo levemente destacadas */
 
   /* Neutros */
-  --primary: #0a0a0a; /* botões principais em preto */
+  --primary: #4f46e5; /* botões principais em índigo */
   --primary-foreground: #ffffff;
-  --secondary: #f4f4f5;
-  --secondary-foreground: #18181b;
-  --muted: #f4f4f5;
-  --muted-foreground: #5c5f66;
-  --accent: #f4f4f5; /* fundo de hover */
-  --accent-foreground: #0a0a0a;
+  --secondary: #f1f2f8;
+  --secondary-foreground: #1e1b4b;
+  --muted: #f1f2f8;
+  --muted-foreground: #565b6e;
+  --accent: #eef0fb; /* fundo de hover */
+  --accent-foreground: #0f172a;
 
-  /* Acento único */
-  --verde: #15803d;
-  --verde-fundo: #ecfdf3;
-  --destaque: #15803d;
+  /* Acento único: cor da marca (índigo) */
+  --marca: #4f46e5;
+  --marca-fundo: #eef2ff;
+  --destaque: #4f46e5;
   --destaque-foreground: #ffffff;
 
   /* Estados (semânticos) */
@@ -60,43 +60,43 @@
   --perdido-fundo: #f4f4f5;
 
   /* Linhas e foco */
-  --border: #e7e7ea;
-  --input: #d4d4d8;
-  --ring: #15803d;
+  --border: #e4e6ef;
+  --input: #d2d5e2;
+  --ring: #4f46e5;
   --sombra: 0 0 #0000; /* sem sombras: a separação é feita por linhas finas */
 
   /* Rodapé */
-  --rodape: #fafafa;
-  --rodape-foreground: #0a0a0a;
-  --rodape-muted: #5c5f66;
+  --rodape: #f6f7fb;
+  --rodape-foreground: #0f172a;
+  --rodape-muted: #565b6e;
 
   /* Gráficos (validados: faixa de luminosidade, croma e contraste >= 3:1) */
-  --grafico: #16a34a;
-  --grade: #ececee;
+  --grafico: #6366f1;
+  --grade: #eceef5;
 }
 
 /* Tema escuro: segue o sistema, salvo escolha explícita de tema claro. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --background: #0a0a0a;
-    --foreground: #fafafa;
-    --card: #111111;
-    --card-foreground: #fafafa;
-    --popover: #141414;
-    --popover-foreground: #fafafa;
-    --superficie: #111111;
-    --primary: #fafafa;
-    --primary-foreground: #0a0a0a;
-    --secondary: #1c1c1e;
-    --secondary-foreground: #f4f4f5;
-    --muted: #1c1c1e;
-    --muted-foreground: #a1a1aa;
-    --accent: #1c1c1e;
-    --accent-foreground: #fafafa;
-    --verde: #4ade80;
-    --verde-fundo: #0f2a1a;
-    --destaque: #4ade80;
-    --destaque-foreground: #0a0a0a;
+    --background: #0b0d17;
+    --foreground: #eef0ff;
+    --card: #12152a;
+    --card-foreground: #eef0ff;
+    --popover: #171a33;
+    --popover-foreground: #eef0ff;
+    --superficie: #0f1222;
+    --primary: #4f46e5;
+    --primary-foreground: #ffffff;
+    --secondary: #1c2040;
+    --secondary-foreground: #e0e3ff;
+    --muted: #1c2040;
+    --muted-foreground: #a3a8c3;
+    --accent: #1c2040;
+    --accent-foreground: #eef0ff;
+    --marca: #a5b4fc;
+    --marca-fundo: #1e1b4b;
+    --destaque: #4f46e5;
+    --destaque-foreground: #ffffff;
     --destructive: #f87171;
     --destructive-foreground: #0a0a0a;
     --sucesso: #4ade80;
@@ -106,40 +106,40 @@
     --info: #93b4ff;
     --info-fundo: #121a33;
     --perdido: #d4d4d8;
-    --perdido-fundo: #1f1f22;
-    --border: #232326;
-    --input: #3a3a3f;
-    --ring: #4ade80;
-    --rodape: #0a0a0a;
-    --rodape-foreground: #fafafa;
-    --rodape-muted: #a1a1aa;
-    --grafico: #16a34a;
-    --grade: #232326;
+    --perdido-fundo: #1f2340;
+    --border: #262a4a;
+    --input: #363b63;
+    --ring: #818cf8;
+    --rodape: #0f1222;
+    --rodape-foreground: #eef0ff;
+    --rodape-muted: #a3a8c3;
+    --grafico: #818cf8;
+    --grade: #262a4a;
     color-scheme: dark;
   }
 }
 
 /* Mesmos valores do bloco acima, para a escolha explícita de tema escuro. */
 :root[data-theme='dark'] {
-  --background: #0a0a0a;
-  --foreground: #fafafa;
-  --card: #111111;
-  --card-foreground: #fafafa;
-  --popover: #141414;
-  --popover-foreground: #fafafa;
-  --superficie: #111111;
-  --primary: #fafafa;
-  --primary-foreground: #0a0a0a;
-  --secondary: #1c1c1e;
-  --secondary-foreground: #f4f4f5;
-  --muted: #1c1c1e;
-  --muted-foreground: #a1a1aa;
-  --accent: #1c1c1e;
-  --accent-foreground: #fafafa;
-  --verde: #4ade80;
-  --verde-fundo: #0f2a1a;
-  --destaque: #4ade80;
-  --destaque-foreground: #0a0a0a;
+  --background: #0b0d17;
+  --foreground: #eef0ff;
+  --card: #12152a;
+  --card-foreground: #eef0ff;
+  --popover: #171a33;
+  --popover-foreground: #eef0ff;
+  --superficie: #0f1222;
+  --primary: #4f46e5;
+  --primary-foreground: #ffffff;
+  --secondary: #1c2040;
+  --secondary-foreground: #e0e3ff;
+  --muted: #1c2040;
+  --muted-foreground: #a3a8c3;
+  --accent: #1c2040;
+  --accent-foreground: #eef0ff;
+  --marca: #a5b4fc;
+  --marca-fundo: #1e1b4b;
+  --destaque: #4f46e5;
+  --destaque-foreground: #ffffff;
   --destructive: #f87171;
   --destructive-foreground: #0a0a0a;
   --sucesso: #4ade80;
@@ -149,15 +149,15 @@
   --info: #93b4ff;
   --info-fundo: #121a33;
   --perdido: #d4d4d8;
-  --perdido-fundo: #1f1f22;
-  --border: #232326;
-  --input: #3a3a3f;
-  --ring: #4ade80;
-  --rodape: #0a0a0a;
-  --rodape-foreground: #fafafa;
-  --rodape-muted: #a1a1aa;
-  --grafico: #16a34a;
-  --grade: #232326;
+  --perdido-fundo: #1f2340;
+  --border: #262a4a;
+  --input: #363b63;
+  --ring: #818cf8;
+  --rodape: #0f1222;
+  --rodape-foreground: #eef0ff;
+  --rodape-muted: #a3a8c3;
+  --grafico: #818cf8;
+  --grade: #262a4a;
   color-scheme: dark;
 }
 
@@ -188,8 +188,8 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --color-verde: var(--verde);
-  --color-verde-fundo: var(--verde-fundo);
+  --color-marca: var(--marca);
+  --color-marca-fundo: var(--marca-fundo);
   --color-destaque: var(--destaque);
   --color-destaque-foreground: var(--destaque-foreground);
   --color-destructive: var(--destructive);
@@ -250,4 +250,18 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* Topo da página inicial: degradê índigo → violeta com brilhos suaves (texto branco, contraste AA). */
+.hero-gradiente {
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, rgb(167 139 250 / 0.35), transparent 60%),
+    radial-gradient(40rem 25rem at 0% 110%, rgb(56 189 248 / 0.18), transparent 60%),
+    linear-gradient(135deg, #1e1b4b 0%, #3730a3 50%, #5b21b6 100%);
+  color: #ffffff;
+}
+
+/* Marca e faixa do cabeçalho com o mesmo degradê. */
+.gradiente-marca {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
 }

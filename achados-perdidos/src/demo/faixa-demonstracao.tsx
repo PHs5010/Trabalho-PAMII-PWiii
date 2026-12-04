@@ -27,7 +27,7 @@ export function FaixaDemonstracao() {
   return (
     <div role="region" aria-label="Modo demonstração" className="border-b bg-superficie text-muted-foreground">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 text-sm">
-        <FlaskConical className="size-4 shrink-0 text-verde" aria-hidden="true" />
+        <FlaskConical className="size-4 shrink-0 text-marca" aria-hidden="true" />
         <p className="flex-1">
           <strong>Modo demonstração:</strong> os dados são fictícios e ficam apenas neste navegador.
         </p>

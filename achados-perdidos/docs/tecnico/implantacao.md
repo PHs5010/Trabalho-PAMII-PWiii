@@ -37,7 +37,14 @@ Confira em **Storage** se o bucket `item-imagens` foi criado como **privado** (5
 - **Providers → Email**: mantenha _Confirm email_ ligado; tamanho mínimo de senha **8**.
 - **SMTP**: o envio de e-mails padrão do Supabase tem limite baixo por hora. Para uso real, configure o
   SMTP da escola em _Authentication → Emails → SMTP Settings_.
-- Opcional: traduza os modelos de e-mail (_Emails → Templates_) para português.
+- **Emails → Templates**: os e-mails em português já estão prontos em `supabase/templates/`. Em cada
+  modelo, troque o assunto e cole o conteúdo do arquivo:
+
+  | Modelo no painel | Assunto                                       | Arquivo            |
+  | ---------------- | --------------------------------------------- | ------------------ |
+  | Confirm signup   | `Confirme seu e-mail - Achados e Perdidos`    | `confirmacao.html` |
+  | Reset password   | `Crie uma nova senha - Achados e Perdidos`    | `recuperacao.html` |
+  | Change email     | `Confirme o novo e-mail - Achados e Perdidos` | `troca-email.html` |
 
 ## 4. Definir o primeiro administrador
 
@@ -90,6 +97,21 @@ select cron.schedule('retencao-achados', '0 3 * * *', $$select public.arquivar_v
 2. Registre um objeto perdido (aparece na busca) e um encontrado (vai para moderação).
 3. Como administrador, aprove o encontrado, peça a recuperação com outra conta, aprove e confirme a devolução.
 4. Confira que o objeto devolvido sumiu da busca e aparece em **Administração → Objetos** e **Auditoria**.
+
+## Testar com um Supabase de verdade no seu computador (opcional)
+
+Com o [Docker](https://www.docker.com/) instalado, dá para subir um Supabase completo (banco, login,
+e-mails e fotos) só no seu computador, sem conta nenhuma:
+
+```bash
+npm run supabase:iniciar      # primeira vez: baixa os serviços (alguns minutos)
+npm run test:supabase         # cadastro, e-mails, fotos, moderação, pedido e devolução de verdade
+```
+
+Os e-mails enviados aparecem em <http://127.0.0.1:54324>. As contas do `supabase/seed.sql` (senha
+`Demo12345`) já ficam criadas. Para usar o site nesse Supabase local, crie um `.env.local` com
+`VITE_SUPABASE_URL=http://127.0.0.1:54321` e a `ANON_KEY` mostrada por `npx supabase status`, e rode
+`npm run dev`. Desligue com `npm run supabase:parar`.
 
 ## Variáveis de ambiente
 

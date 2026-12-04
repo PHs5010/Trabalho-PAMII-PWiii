@@ -67,12 +67,15 @@ npm run test:unit   # interface (Vitest + Testing Library) e verificações do p
 npm run test:db     # banco: RLS, permissões, regras e fluxos (PostgreSQL local, TEST_DATABASE_URL)
 npm test            # os dois acima
 npm run test:e2e    # Playwright: fluxos, acessibilidade (axe, WCAG 2.1 AA), CSP e modo demonstração
+npm run supabase:iniciar && npm run test:supabase   # site + Supabase de verdade no computador (Docker)
 npm run lint && npm run typecheck && npm run build
 ```
 
 Resultado da última execução: **203 testes Vitest** (86 de banco, 108 de interface e modo demonstração, 9 de
-verificação do projeto) e **58 testes Playwright** (54 com a API simulada, 3 no modo demonstração e 1 do arquivo único aberto direto do
-disco, todos sem servidor real), todos aprovados. `npm audit` aponta um alerta no `picomatch` (ReDoS), já na versão mais recente e
+verificação do projeto) e **68 testes Playwright** (64 com a API simulada, incluindo acessibilidade no modo escuro e o botão de tema, 3 no modo demonstração e 1 do arquivo único aberto direto do
+disco), todos aprovados. Mais **3 testes no Supabase real** (`npm run test:supabase`): cadastro com e-mail de
+confirmação, troca de senha por e-mail, foto enviada ao Storage, moderação, pedido, devolução, bloqueio de
+acesso entre alunos e acessibilidade — sem nenhuma simulação. `npm audit` aponta um alerta no `picomatch` (ReDoS), já na versão mais recente e
 ainda sem correção publicada; ele é usado só pelas ferramentas de build e teste e não entra no site.
 
 Como cada camada é testada:

@@ -33,7 +33,7 @@ export function PaginaAdminModeracao() {
                 <SeloTipo tipo={i.tipo} />
                 <Link
                   to={`/admin/objetos/${i.id}`}
-                  className="block font-medium text-primary underline-offset-4 hover:underline"
+                  className="block font-medium text-marca underline-offset-4 hover:underline"
                 >
                   {i.titulo}
                 </Link>

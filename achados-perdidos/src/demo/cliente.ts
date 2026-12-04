@@ -42,6 +42,7 @@ const COLUNAS_PUBLICAS_CONFIG: (keyof Configuracoes)[] = [
   'contato_email',
   'contato_telefone',
   'horario_atendimento',
+  'endereco',
   'atualizado_em',
 ]
 

@@ -144,7 +144,7 @@ export function PaginaObjetoDetalhe() {
           <Card className="bg-accent/50">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <ShieldCheck className="size-5 text-primary" aria-hidden="true" />
+                <ShieldCheck className="size-5 text-marca" aria-hidden="true" />
                 {ehEncontrado ? 'É seu? Veja como recuperar' : 'Encontrou este objeto?'}
               </CardTitle>
             </CardHeader>

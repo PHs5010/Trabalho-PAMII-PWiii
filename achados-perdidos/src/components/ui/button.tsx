@@ -17,7 +17,10 @@ const buttonVariants = cva(
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         destaque: 'bg-destaque text-destaque-foreground hover:brightness-95',
         ghost: 'hover:bg-accent hover:text-accent-foreground',
-        link: 'text-primary underline-offset-4 hover:underline',
+        link: 'text-marca underline-offset-4 hover:underline',
+        /** Para fundos escuros/coloridos (topo em degradê da página inicial). */
+        claro: 'bg-white text-indigo-800 shadow-sm hover:bg-indigo-50',
+        'contorno-claro': 'border border-white/40 bg-white/5 text-white hover:bg-white/15',
       },
       size: {
         default: 'h-10 px-4 py-2',

@@ -49,6 +49,7 @@ export const esquemaConfiguracoes = z.object({
     .regex(/^[0-9()+ .-]*$/, 'Use apenas números, espaços, parênteses, + e -.')
     .default(''),
   horario_atendimento: z.string().trim().max(200).default(''),
+  endereco: z.string().trim().max(200, 'Use no máximo 200 caracteres.').default(''),
 })
 
 export type DadosConfiguracoes = z.input<typeof esquemaConfiguracoes>
