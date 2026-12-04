@@ -11,6 +11,7 @@ import { formatarDataHora } from '@/lib/rotulos'
 import { useTituloPagina } from '@/lib/use-titulo'
 import { cn } from '@/lib/utils'
 
+/** Todas as notificações da pessoa. Clicar numa notificação marca como lida e abre a página relacionada. */
 export function PaginaNotificacoes() {
   useTituloPagina('Notificações')
   const navegar = useNavigate()

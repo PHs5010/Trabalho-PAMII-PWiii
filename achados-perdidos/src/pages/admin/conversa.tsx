@@ -19,17 +19,24 @@ import { chamarRpc } from '@/lib/rpc'
 import { useTituloPagina } from '@/lib/use-titulo'
 import { PaginaNaoEncontrada } from '@/pages/publico/nao-encontrada'
 
+/** Como cada situação de denúncia aparece na tela. */
 const STATUS_DENUNCIA = { aberta: 'Aberta', procedente: 'Procedente', improcedente: 'Arquivada' } as const
 
+/**
+ * Conversa vista pela secretaria: nome completo e e-mail dos participantes, mensagens ocultas,
+ * denúncias e as ações de bloquear a conversa ou arquivar as denúncias.
+ */
 export function PaginaAdminConversa() {
   const { id } = useParams()
   const consulta = useConversa(id)
   const c = consulta.data
   useTituloPagina(c ? `Conversa: ${c.item.titulo}` : 'Conversa')
+  // Bloquear impede novas mensagens e avisa os dois; exige motivo, que vai para a auditoria.
   const bloquear = useAcaoAdmin(
     (motivo: string) => chamarRpc('bloquear_conversa', { p_id: id!, p_motivo: motivo }),
     'Conversa bloqueada. Os dois participantes foram avisados.',
   )
+  // Arquivar as denúncias quando a secretaria conclui que não houve problema.
   const dispensar = useAcaoAdmin(
     () => chamarRpc('dispensar_denuncias_conversa', { p_id: id! }),
     'Denúncias arquivadas.',

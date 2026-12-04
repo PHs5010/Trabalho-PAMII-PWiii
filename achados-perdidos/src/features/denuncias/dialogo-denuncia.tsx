@@ -15,6 +15,10 @@ import { MOTIVO_DENUNCIA } from '@/lib/rotulos'
 import { chamarRpc } from '@/lib/rpc'
 import type { MotivoDenuncia } from '@/types/database'
 
+/**
+ * Botão e janela para denunciar um anúncio (golpe, conteúdo impróprio, dados pessoais...).
+ * A denúncia é anônima para quem registrou o anúncio; só a administração vê quem denunciou.
+ */
 export function DialogoDenuncia({ itemId }: { itemId: string }) {
   const [aberto, setAberto] = useState(false)
   const [motivo, setMotivo] = useState<MotivoDenuncia | ''>('')
@@ -36,6 +40,7 @@ export function DialogoDenuncia({ itemId }: { itemId: string }) {
     onError: (e) => setErro(mensagemErro(e)),
   })
 
+  /** Exige um motivo antes de enviar. */
   function confirmar() {
     if (!motivo) return setErro('Selecione o motivo da denúncia.')
     if (motivo === 'outro' && detalhes.trim().length === 0) return setErro('Descreva o problema encontrado.')

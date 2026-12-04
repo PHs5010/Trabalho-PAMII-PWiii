@@ -14,6 +14,7 @@ import { formatarDataHora } from '@/lib/rotulos'
 import { totalDe } from '@/lib/rpc'
 import { useTituloPagina } from '@/lib/use-titulo'
 
+/** Lista de todas as conversas entre alunos, com filtro para ver só as que têm denúncia. */
 export function PaginaAdminConversas() {
   useTituloPagina('Conversas')
   const [params, setParams] = useSearchParams()

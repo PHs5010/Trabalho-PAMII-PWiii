@@ -354,6 +354,7 @@ export class RegrasDemo {
 
   // ============================================================ OBJETOS
 
+  /** Registra um objeto perdido ou encontrado. Encontrados (e perdidos, se configurado) vão para moderação. */
   criar_item(a: Args) {
     const uid = this.exigirUsuarioAtivo()
     const admin = this.ehAdmin()
@@ -426,6 +427,7 @@ export class RegrasDemo {
     return id
   }
 
+  /** O autor edita o próprio registro; se já estava publicado e precisa de moderação, volta para ela. */
   atualizar_item(a: Args) {
     const uid = this.exigirUsuarioAtivo()
     const admin = this.ehAdmin()
@@ -497,6 +499,7 @@ export class RegrasDemo {
     return item.status
   }
 
+  /** O dono de um objeto perdido avisa que já o recuperou (sai da busca). */
   marcar_item_recuperado(a: Args) {
     const uid = this.exigirUsuarioAtivo()
     const item = this.item(a.p_id)
@@ -507,6 +510,7 @@ export class RegrasDemo {
     return null
   }
 
+  /** O autor retira o próprio anúncio (só se não houver pedido em andamento). */
   remover_meu_item(a: Args) {
     const uid = this.exigirUsuarioAtivo()
     const item = this.item(a.p_id)
@@ -548,6 +552,7 @@ export class RegrasDemo {
     )
   }
 
+  /** Grava a foto já enviada ao armazenamento (máx. 3 por objeto, só o autor ou a administração). */
   registrar_imagem(a: Args) {
     const uid = this.exigirUsuarioAtivo()
     const item = this.item(a.p_item)
@@ -579,6 +584,7 @@ export class RegrasDemo {
     return id
   }
 
+  /** Apaga uma foto do objeto. */
   remover_imagem(a: Args) {
     this.exigirUsuarioAtivo()
     const imagem = this.estado.imagens.find((i) => i.id === a.p_imagem)
@@ -622,6 +628,7 @@ export class RegrasDemo {
     }
   }
 
+  /** Busca pública: só objetos publicados, sem dados do autor e sem campos ocultos. */
   buscar_itens(a: Args) {
     const texto = limparTexto(String(a.p_texto ?? '').slice(0, 100))
     let lista = this.estado.itens.filter(
@@ -651,6 +658,7 @@ export class RegrasDemo {
     return lista.slice((pagina - 1) * porPagina, pagina * porPagina).map((i) => ({ ...this.resumo(i), total }))
   }
 
+  /** Detalhe público de um objeto; o autor e a administração também veem registros ainda não publicados. */
   obter_item(a: Args) {
     const i = this.item(a.p_id)
     if (!i) return []
@@ -676,6 +684,7 @@ export class RegrasDemo {
     ]
   }
 
+  /** Números da página inicial (totais e quantidade por categoria). */
   estatisticas_publicas() {
     const itens = this.estado.itens
     return {
@@ -698,6 +707,7 @@ export class RegrasDemo {
 
   // ============================================================ SOLICITAÇÕES
 
+  /** Pedido de recuperação de um objeto encontrado, com justificativa e detalhes para conferir. */
   solicitar_recuperacao(a: Args) {
     const uid = this.exigirUsuarioAtivo()
     const item = this.item(a.p_item)
@@ -757,6 +767,7 @@ export class RegrasDemo {
     return this.estado.solicitacoes.find((s) => s.id === id)
   }
 
+  /** O solicitante desiste do pedido (antes da decisão). */
   cancelar_solicitacao(a: Args) {
     const uid = this.exigirUsuarioAtivo()
     const s = this.solicitacao(a.p_id)
@@ -780,6 +791,7 @@ export class RegrasDemo {
     })
   }
 
+  /** O solicitante responde à pergunta da secretaria; o pedido volta para análise. */
   responder_solicitacao(a: Args) {
     const uid = this.exigirUsuarioAtivo()
     const s = this.solicitacao(a.p_id)
@@ -796,6 +808,7 @@ export class RegrasDemo {
     return null
   }
 
+  /** A secretaria começa a analisar o pedido (o solicitante é avisado). */
   analisar_solicitacao(a: Args) {
     const admin = this.exigirAdmin()
     const s = this.solicitacao(a.p_id)
@@ -814,6 +827,7 @@ export class RegrasDemo {
     return null
   }
 
+  /** A secretaria pergunta algo ao solicitante. */
   pedir_informacoes(a: Args) {
     const admin = this.exigirAdmin()
     const s = this.solicitacao(a.p_id)
@@ -833,6 +847,7 @@ export class RegrasDemo {
     return null
   }
 
+  /** Aprova ou rejeita o pedido. Aprovar deixa o objeto "em devolução" e encerra os outros pedidos. */
   decidir_solicitacao(a: Args) {
     const admin = this.exigirAdmin()
     const s = this.solicitacao(a.p_id)
@@ -872,6 +887,7 @@ export class RegrasDemo {
     return null
   }
 
+  /** Desfaz uma aprovação antes da entrega (o objeto volta a ficar disponível). */
   revogar_aprovacao(a: Args) {
     const admin = this.exigirAdmin()
     const s = this.solicitacao(a.p_id)
@@ -894,6 +910,7 @@ export class RegrasDemo {
     return null
   }
 
+  /** Pedidos feitos pelo usuário atual. */
   minhas_solicitacoes() {
     return this.estado.solicitacoes
       .filter((s) => s.solicitante_id === this.uid)
@@ -914,6 +931,7 @@ export class RegrasDemo {
       })
   }
 
+  /** Detalhe de um pedido; a parte `administracao` (dados ocultos, e-mail) só vai para administradores. */
   obter_solicitacao(a: Args) {
     const s = this.solicitacao(a.p_id)
     const admin = this.ehAdmin()
@@ -970,6 +988,7 @@ export class RegrasDemo {
     }
   }
 
+  /** Fila de pedidos para a administração. */
   listar_solicitacoes_admin(a: Args) {
     this.exigirAdmin()
     const ordem: Record<string, number> = { pendente: 0, em_analise: 1, aguardando_informacoes: 2 }
@@ -1001,6 +1020,7 @@ export class RegrasDemo {
 
   // ============================================================ DEVOLUÇÃO
 
+  /** Registra a entrega presencial: o objeto vira "devolvido" e sai da busca. */
   confirmar_devolucao(a: Args) {
     const admin = this.exigirAdmin()
     const item = this.item(a.p_item)
@@ -1067,6 +1087,7 @@ export class RegrasDemo {
 
   // ============================================================ MODERAÇÃO E GESTÃO DE OBJETOS
 
+  /** Aprova ou rejeita a publicação de um registro (rejeitar exige motivo). */
   moderar_item(a: Args) {
     this.exigirAdmin()
     const item = this.item(a.p_id)
@@ -1100,6 +1121,7 @@ export class RegrasDemo {
     return null
   }
 
+  /** A administração remove um anúncio, com motivo. */
   remover_item_admin(a: Args) {
     this.exigirAdmin()
     const motivo = this.exigirMotivo(a.p_motivo)
@@ -1121,6 +1143,7 @@ export class RegrasDemo {
     return null
   }
 
+  /** Arquiva ou restaura um anúncio. */
   arquivar_item_admin(a: Args) {
     this.exigirAdmin()
     const item = this.item(a.p_id)
@@ -1134,6 +1157,7 @@ export class RegrasDemo {
     return null
   }
 
+  /** Todos os objetos, em qualquer situação, com filtros. */
   listar_itens_admin(a: Args) {
     this.exigirAdmin()
     const texto = limparTexto(String(a.p_texto ?? '').slice(0, 100))
@@ -1168,6 +1192,7 @@ export class RegrasDemo {
     }))
   }
 
+  /** Dados que só a administração vê: autor, características ocultas, informações privadas. */
   obter_item_admin(a: Args) {
     this.exigirAdmin()
     const i = this.item(a.p_id)
@@ -1197,6 +1222,7 @@ export class RegrasDemo {
 
   // ============================================================ DENÚNCIAS
 
+  /** Denúncia de um anúncio (uma por pessoa por anúncio). */
   denunciar_item(a: Args) {
     const uid = this.exigirUsuarioAtivo()
     const item = this.item(a.p_item)
@@ -1240,6 +1266,7 @@ export class RegrasDemo {
     return id
   }
 
+  /** Denúncias para a administração analisar. */
   listar_denuncias_admin(a: Args) {
     this.exigirAdmin()
     const abertas = (d: { status: string }) => ['aberta', 'em_analise'].includes(d.status)
@@ -1266,6 +1293,7 @@ export class RegrasDemo {
     })
   }
 
+  /** Decide uma denúncia e, se procedente, pode remover o anúncio. */
   moderar_denuncia(a: Args) {
     const admin = this.exigirAdmin()
     const decisao = this.exigirMotivo(a.p_decisao)
@@ -1309,6 +1337,7 @@ export class RegrasDemo {
 
   // ============================================================ USUÁRIOS
 
+  /** Contas cadastradas, com busca e filtro. */
   listar_usuarios_admin(a: Args) {
     this.exigirAdmin()
     const busca = limparTexto(String(a.p_busca ?? ''))
@@ -1345,6 +1374,7 @@ export class RegrasDemo {
     }
   }
 
+  /** Aprova, suspende ou reativa uma conta. */
   alterar_situacao_usuario(a: Args) {
     this.exigirAdmin()
     const p = this.perfil(a.p_id as string)
@@ -1365,6 +1395,7 @@ export class RegrasDemo {
     return null
   }
 
+  /** Dá ou tira o papel de administrador (nunca deixa a escola sem administrador ativo). */
   alterar_papel_usuario(a: Args) {
     this.exigirAdmin()
     const p = this.perfil(a.p_id as string)
@@ -1389,6 +1420,7 @@ export class RegrasDemo {
 
   // ============================================================ HISTÓRICO, AUDITORIA, RESUMO
 
+  /** Linha do tempo de um objeto ou pedido. */
   historico_entidade(a: Args) {
     const admin = this.ehAdmin()
     const id = a.p_id as string
@@ -1409,6 +1441,7 @@ export class RegrasDemo {
       }))
   }
 
+  /** Registro de ações da administração. */
   listar_auditoria(a: Args) {
     this.exigirAdmin()
     const lista = this.estado.auditoria
@@ -1426,6 +1459,7 @@ export class RegrasDemo {
     }))
   }
 
+  /** Contadores de pendências do menu da administração. */
   resumo_admin() {
     this.exigirAdmin()
     const e = this.estado
@@ -1483,6 +1517,7 @@ export class RegrasDemo {
     return { pontos, motivos }
   }
 
+  /** Objetos encontrados parecidos com um perdido (e vice-versa), ordenados por pontuação. */
   sugerir_correspondencias(a: Args): Correspondencia[] {
     const item = this.item(a.p_item)
     if (!item) return []
@@ -1561,6 +1596,7 @@ export class RegrasDemo {
     })
   }
 
+  /** Números e gráficos do período escolhido. */
   indicadores_admin(a: Args) {
     this.exigirAdmin()
     const inicio = a.p_inicio as string
@@ -1619,6 +1655,7 @@ export class RegrasDemo {
     }
   }
 
+  /** Lista de objetos do período para a planilha CSV e o relatório em PDF. */
   relatorio_itens_admin(a: Args) {
     this.exigirAdmin()
     this.validarPeriodo(a.p_inicio as string, a.p_fim as string)
@@ -1641,11 +1678,13 @@ export class RegrasDemo {
 
   // ============================================================ CONFIGURAÇÕES, CATEGORIAS E LGPD
 
+  /** Todas as configurações, inclusive as que o público não vê. */
   obter_configuracoes_admin() {
     this.exigirAdmin()
     return { ...this.estado.configuracoes }
   }
 
+  /** Salva as configurações (validadas e auditadas). */
   atualizar_configuracoes(a: Args) {
     this.exigirAdmin()
     const normalizarLista = (v: unknown) =>
@@ -1717,6 +1756,7 @@ export class RegrasDemo {
     restricao((c.nome ?? '').trim().length >= 2 && (c.nome ?? '').trim().length <= 60, 'categorias_nome_check')
   }
 
+  /** Arquiva anúncios mais antigos que o prazo de retenção. */
   aplicar_retencao() {
     this.exigirAdmin()
     const total = this.arquivarVencidos()
@@ -1740,6 +1780,7 @@ export class RegrasDemo {
     return total
   }
 
+  /** LGPD: todos os dados do usuário atual num único objeto. */
   exportar_meus_dados() {
     const uid = this.uid
     if (!uid) erro('nao_autenticado', 'É necessário entrar na sua conta.')
@@ -1811,6 +1852,7 @@ export class RegrasDemo {
     }
   }
 
+  /** LGPD: anonimiza a conta e apaga os dados pessoais (exige a frase de confirmação). */
   excluir_minha_conta(a: Args) {
     const uid = this.uid
     if (!uid) erro('nao_autenticado', 'É necessário entrar na sua conta.')
@@ -1941,6 +1983,7 @@ export class RegrasDemo {
     return c
   }
 
+  /** Começa uma conversa sobre um objeto (perdido publicado, ou encontrado com pedido aprovado). */
   iniciar_conversa(a: Args) {
     const uid = this.exigirUsuarioAtivo()
     const item = this.item(a.p_item)
@@ -1989,6 +2032,7 @@ export class RegrasDemo {
     return c.id
   }
 
+  /** Envia uma mensagem, recusando contato pessoal e respeitando o limite de mensagens. */
   enviar_mensagem_conversa(a: Args) {
     const uid = this.exigirUsuarioAtivo()
     const c = this.conversaParticipante(a.p_id, uid)
@@ -1999,6 +2043,7 @@ export class RegrasDemo {
     return this.registrarMensagemConversa(c, uid, texto)
   }
 
+  /** Marca a conversa como lida para quem está vendo. */
   marcar_conversa_lida(a: Args) {
     const c = this.estado.conversas.find((x) => x.id === a.p_id)
     if (!c || !this.uid) return null
@@ -2011,6 +2056,7 @@ export class RegrasDemo {
     return null
   }
 
+  /** Um participante encerra a conversa. */
   encerrar_conversa(a: Args) {
     const uid = this.exigirUsuarioAtivo()
     const c = this.conversaParticipante(a.p_id, uid)
@@ -2023,6 +2069,7 @@ export class RegrasDemo {
     return null
   }
 
+  /** Denuncia uma mensagem recebida. */
   denunciar_mensagem(a: Args) {
     const uid = this.exigirUsuarioAtivo()
     const motivo = this.exigirMotivo(a.p_motivo)
@@ -2068,6 +2115,7 @@ export class RegrasDemo {
     return this.estado.conversaDenuncias.filter((d) => ids.has(d.mensagem_id) && d.status === 'aberta').length
   }
 
+  /** Conversas de que o usuário participa, com a contagem de não lidas. */
   minhas_conversas() {
     const uid = this.uid
     return this.estado.conversas
@@ -2099,6 +2147,7 @@ export class RegrasDemo {
       .sort((x, y) => y.ultima_em.localeCompare(x.ultima_em))
   }
 
+  /** Diz se o usuário pode iniciar conversa sobre o objeto (para mostrar ou esconder o botão). */
   conversa_disponivel(a: Args) {
     const uid = this.uid
     const i = this.item(a.p_item)
@@ -2111,10 +2160,12 @@ export class RegrasDemo {
     )
   }
 
+  /** Id da conversa que o usuário já tem sobre o objeto, se houver. */
   minha_conversa_do_item(a: Args) {
     return this.estado.conversas.find((c) => c.item_id === a.p_item && c.interessado_id === this.uid)?.id ?? null
   }
 
+  /** Mensagens de uma conversa; a parte `administracao` só vai para a secretaria. */
   obter_conversa(a: Args) {
     const c = this.estado.conversas.find((x) => x.id === a.p_id)
     if (!c) return null
@@ -2174,6 +2225,7 @@ export class RegrasDemo {
     }
   }
 
+  /** Todas as conversas para a secretaria. */
   listar_conversas_admin(a: Args) {
     this.exigirAdmin()
     const lista = this.estado.conversas
@@ -2194,6 +2246,7 @@ export class RegrasDemo {
     }))
   }
 
+  /** A secretaria esconde uma mensagem dos participantes. */
   ocultar_mensagem(a: Args) {
     const admin = this.exigirAdmin()
     const motivo = this.exigirMotivo(a.p_motivo)
@@ -2214,6 +2267,7 @@ export class RegrasDemo {
     return null
   }
 
+  /** A secretaria arquiva as denúncias abertas de uma conversa. */
   dispensar_denuncias_conversa(a: Args) {
     const admin = this.exigirAdmin()
     const ids = new Set(this.estado.conversaMensagens.filter((m) => m.conversa_id === a.p_id).map((m) => m.id))
@@ -2227,6 +2281,7 @@ export class RegrasDemo {
     return total
   }
 
+  /** A secretaria bloqueia a conversa (ninguém mais escreve). */
   bloquear_conversa(a: Args) {
     this.exigirAdmin()
     const motivo = this.exigirMotivo(a.p_motivo)
@@ -2241,10 +2296,12 @@ export class RegrasDemo {
 
   // ============================================================ FUNÇÕES DE PERMISSÃO
 
+  /** Usado pela tela para saber se mostra o painel da administração. */
   eh_admin() {
     return this.ehAdmin()
   }
 
+  /** Diz se a conta atual está ativa. */
   usuario_ativo() {
     return this.usuarioAtivo()
   }

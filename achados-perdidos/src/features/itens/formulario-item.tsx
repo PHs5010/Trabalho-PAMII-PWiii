@@ -26,16 +26,21 @@ import { atualizarItem, criarItem, enviarImagem, removerImagem } from './api'
 import { useCategorias, useLocais, useUrlsImagens } from './consultas'
 import { dataMinimaOcorrencia, esquemaItem, esquemaNovoItem, type DadosItem } from './esquema-item'
 
+/** Foto escolhida mas ainda não enviada: `previa` é um endereço temporário só para mostrar na tela. */
 type ImagemNova = { chave: string; arquivo: File; previa: string }
 
 type Props = {
   modo: 'criar' | 'editar'
+  /** O identificador é gerado antes de salvar, para as fotos já irem para a pasta certa. */
   itemId: string
   valoresIniciais: DadosItem
   imagensExistentes?: ItemImagem[]
+  /** Só a administração registra objetos encontrados (se a escola configurar assim). */
   encontradoPermitido: boolean
   aoConcluir: (id: string) => void
 }
+
+/** Os rótulos mudam conforme o objeto foi perdido ou encontrado. */
 
 const TEXTOS: Record<TipoItem, { local: string; data: string; caracteristicas: string; ajudaCaracteristicas: string }> =
   {
@@ -55,6 +60,7 @@ const TEXTOS: Record<TipoItem, { local: string; data: string; caracteristicas: s
     },
   }
 
+/** Foto que já está salva no servidor (na edição), com botão para removê-la. */
 function MiniaturaExistente({ caminho, aoRemover }: { caminho: string; aoRemover: () => void }) {
   const { data: urls } = useUrlsImagens([caminho])
   return (
@@ -83,22 +89,26 @@ export function FormularioItem({
   const queryClient = useQueryClient()
   const { data: categorias } = useCategorias()
   const { data: locais } = useLocais()
+  // Fotos: as novas ficam na memória até salvar; as removidas só são apagadas ao salvar.
   const [novas, setNovas] = useState<ImagemNova[]>([])
   const [removidas, setRemovidas] = useState<string[]>([])
   const [erroImagem, setErroImagem] = useState<string | null>(null)
   const [erroGeral, setErroGeral] = useState<string | null>(null)
   const enviando = useRef(false)
 
+  // React Hook Form cuida dos campos; o Zod (esquema-item.ts) diz o que é válido.
   const { register, handleSubmit, control, formState, setValue } = useForm<DadosItem>({
     resolver: zodResolver(modo === 'criar' ? esquemaNovoItem : esquemaItem),
     defaultValues: valoresIniciais,
   })
   const erros = formState.errors
+  // useWatch acompanha o valor em tempo real: a tela muda conforme o tipo e a categoria escolhidos.
   const tipo = useWatch({ control, name: 'tipo' }) as TipoItem
   const categoriaId = useWatch({ control, name: 'categoria_id' })
   const camposExtras = categorias?.find((c) => String(c.id) === categoriaId)?.campos_extras ?? []
   const textos = TEXTOS[tipo]
 
+  // Quantas fotos ainda cabem (máximo de 3 somando as salvas e as novas).
   const existentes = imagensExistentes.filter((i) => !removidas.includes(i.id))
   const vagas = MAX_IMAGENS - existentes.length - novas.length
 
@@ -115,6 +125,7 @@ export function FormularioItem({
     setValue('dados_extras', {}, { shouldDirty: true })
   }, [categoriaId, setValue])
 
+  /** Confere cada arquivo escolhido (tipo e tamanho) e guarda os válidos para enviar depois. */
   async function adicionarArquivos(lista: FileList | null) {
     setErroImagem(null)
     if (!lista) return
@@ -138,9 +149,11 @@ export function FormularioItem({
     })
   }
 
+  // Salvar: grava os dados pelo banco (criar_item/atualizar_item) e depois cuida das fotos.
   const salvar = useMutation({
     mutationFn: async (dados: DadosItem) => {
       const v = (modo === 'criar' ? esquemaNovoItem : esquemaItem).parse(dados)
+      // Envia só os campos específicos que pertencem à categoria escolhida e foram preenchidos.
       const dadosExtras = Object.fromEntries(
         Object.entries(v.dados_extras).filter(([chave, valor]) => valor && camposExtras.some((c) => c.chave === chave)),
       )
@@ -184,6 +197,7 @@ export function FormularioItem({
       return falhas
     },
     onSuccess: (falhas) => {
+      // Avisa o cache que esses dados mudaram, para as listas recarregarem.
       queryClient.invalidateQueries({ queryKey: ['publico'] })
       queryClient.invalidateQueries({ queryKey: ['item', itemId] })
       queryClient.invalidateQueries({ queryKey: ['meus-itens'] })
@@ -222,6 +236,7 @@ export function FormularioItem({
         </Alert>
       )}
 
+      {/* Escolha entre perdido e encontrado (só ao criar; depois não muda) */}
       {modo === 'criar' && (
         <fieldset className="grid gap-3">
           <legend className="mb-3 text-sm font-medium">O que aconteceu?</legend>
@@ -323,6 +338,7 @@ export function FormularioItem({
           >
             {(p) => <Input {...p} maxLength={60} {...register('marca')} />}
           </Campo>
+          {/* Campos que dependem da categoria (ex.: modelo do celular), definidos pela administração */}
           {camposExtras.map((campo) => (
             <Campo
               key={campo.chave}
@@ -369,6 +385,7 @@ export function FormularioItem({
         </Campo>
       </section>
 
+      {/* Informações privadas: nunca aparecem no anúncio; servem para conferir o dono */}
       <section className="grid gap-4" aria-labelledby="secao-privado">
         <h2 id="secao-privado" className="flex items-center gap-2 text-2xl">
           <Lock className="size-4 text-marca" aria-hidden="true" /> Informações privadas
@@ -389,6 +406,7 @@ export function FormularioItem({
         </Campo>
       </section>
 
+      {/* Fotos: as já salvas, as novas e o botão de adicionar */}
       <section className="grid gap-3" aria-labelledby="secao-fotos">
         <h2 id="secao-fotos" className="text-2xl">
           Fotos (opcional)
@@ -437,7 +455,7 @@ export function FormularioItem({
                 className="sr-only"
                 onChange={(e) => {
                   adicionarArquivos(e.target.files)
-                  e.target.value = ''
+                  e.target.value = '' // permite escolher o mesmo arquivo de novo
                 }}
               />
             </Label>
@@ -450,6 +468,7 @@ export function FormularioItem({
         )}
       </section>
 
+      {/* Termo de responsabilidade, obrigatório para registrar */}
       {modo === 'criar' && (
         <div className="grid gap-2 rounded-xl border bg-card p-4">
           <div className="flex items-start gap-3">

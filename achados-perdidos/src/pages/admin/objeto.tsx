@@ -26,6 +26,7 @@ import { chamarRpc } from '@/lib/rpc'
 import { useTituloPagina } from '@/lib/use-titulo'
 import { PaginaNaoEncontrada } from '@/pages/publico/nao-encontrada'
 
+/** Uma linha "rótulo: valor" da ficha do objeto. */
 function Linha({ rotulo, children }: { rotulo: string; children: ReactNode }) {
   return (
     <div className="grid gap-0.5 sm:grid-cols-[180px_minmax(0,1fr)]">
@@ -35,8 +36,13 @@ function Linha({ rotulo, children }: { rotulo: string; children: ReactNode }) {
   )
 }
 
+/**
+ * Ficha completa de um objeto para a administração: dados públicos e ocultos, quem registrou,
+ * pedidos de recuperação, devolução e histórico de mudanças.
+ */
 export function PaginaAdminObjeto() {
   const { id } = useParams()
+  // Duas consultas: a parte pública do objeto e a parte que só a administração pode ver.
   const item = useItem(id)
   const admin = useItemAdmin(id)
   const historico = useHistorico('item', id)
@@ -67,6 +73,7 @@ export function PaginaAdminObjeto() {
   const i = item.data
   const a = admin.data
   const categoria = categorias?.find((c) => c.id === i.categoria_id)
+  // Se há um pedido aprovado, a tela mostra o botão de confirmar a devolução.
   const aprovado = pedidos.data?.find((p) => p.status === 'aprovada')
 
   return (

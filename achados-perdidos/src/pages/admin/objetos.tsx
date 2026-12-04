@@ -2,7 +2,7 @@
  * Administração › Objetos: todos os registros, inclusive encerrados, com busca, filtros e paginação.
  */
 import { useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import { CabecalhoPagina } from '@/components/common/cabecalho-pagina'
 import { Carregando, EstadoErro, EstadoVazio } from '@/components/common/estados'
@@ -15,14 +15,17 @@ import { useItensAdmin } from '@/features/admin/consultas'
 import { SeloStatus, SeloTipo } from '@/features/itens/selos'
 import { STATUS_ITEM, formatarData } from '@/lib/rotulos'
 import { totalDe } from '@/lib/rpc'
+import { useFiltrosEndereco } from '@/lib/use-filtros-endereco'
 import { useTituloPagina } from '@/lib/use-titulo'
 import type { StatusItem, TipoItem } from '@/types/database'
 
-const POR_PAGINA = 20
+const POR_PAGINA = 20 // objetos por página
 
+/** Todos os objetos (inclusive ocultos, rejeitados e devolvidos), com busca e filtros por situação e tipo. */
 export function PaginaAdminObjetos() {
   useTituloPagina('Objetos — administração')
-  const [params, setParams] = useSearchParams()
+  // Filtros e página ficam no endereço (?status=...&pagina=2); mudar um filtro volta à página 1.
+  const [params, alterar] = useFiltrosEndereco()
   const status = (params.get('status') ?? '') as StatusItem | ''
   const tipo = (params.get('tipo') ?? '') as TipoItem | ''
   const q = params.get('q') ?? ''
@@ -35,15 +38,6 @@ export function PaginaAdminObjetos() {
     p_pagina: pagina,
     p_por_pagina: POR_PAGINA,
   })
-  const alterar = (mudancas: Record<string, string>) => {
-    const novos = new URLSearchParams(params)
-    for (const [k, v] of Object.entries(mudancas)) {
-      if (v) novos.set(k, v)
-      else novos.delete(k)
-    }
-    if (!('pagina' in mudancas)) novos.delete('pagina')
-    setParams(novos)
-  }
   const buscar = (e: FormEvent) => {
     e.preventDefault()
     alterar({ q: texto.trim() })

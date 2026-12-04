@@ -27,6 +27,10 @@ import { chamarRpc } from '@/lib/rpc'
 import { useTituloPagina } from '@/lib/use-titulo'
 import { PaginaNaoEncontrada } from '@/pages/publico/nao-encontrada'
 
+/**
+ * Acompanhamento de um pedido de recuperação pelo próprio solicitante: situação, mensagens com a
+ * secretaria, instruções de retirada quando aprovado e o atalho para conversar com quem encontrou.
+ */
 export function PaginaMinhaSolicitacao() {
   useTituloPagina('Pedido de recuperação')
   const { id } = useParams()
@@ -38,10 +42,12 @@ export function PaginaMinhaSolicitacao() {
     resolver: zodResolver(esquemaMensagem),
   })
 
+  /** Recarrega o pedido e o histórico depois de uma ação. */
   const atualizar = () => {
     queryClient.invalidateQueries({ queryKey: ['solicitacoes'] })
     queryClient.invalidateQueries({ queryKey: ['historico', 'solicitacao', id] })
   }
+  // Responder a uma pergunta da secretaria (o pedido volta para análise).
   const responder = useMutation({
     mutationFn: (d: DadosMensagem) => chamarRpc('responder_solicitacao', { p_id: id!, p_mensagem: d.mensagem.trim() }),
     onSuccess: () => {
@@ -51,6 +57,7 @@ export function PaginaMinhaSolicitacao() {
     },
     onError: (e) => toast.error(mensagemErro(e)),
   })
+  // Desistir do pedido (só enquanto ainda não foi decidido).
   const cancelar = useMutation({
     mutationFn: () => chamarRpc('cancelar_solicitacao', { p_id: id! }),
     onSuccess: () => {

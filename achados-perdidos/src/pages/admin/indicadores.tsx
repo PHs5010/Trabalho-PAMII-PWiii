@@ -18,34 +18,21 @@ import { BotaoRelatorioMensal } from '@/features/impressao/relatorio-mensal'
 import { useCategorias } from '@/features/itens/consultas'
 import { baixarArquivo, gerarCsv } from '@/lib/csv'
 import { mensagemErro } from '@/lib/erros'
-import { STATUS_ITEM, TIPO_ITEM, formatarData, formatarDataHora, hojeISO } from '@/lib/rotulos'
+import { STATUS_ITEM, TIPO_ITEM, formatarData, formatarDataHora, hojeISO, nomeMes } from '@/lib/rotulos'
 import { chamarRpc } from '@/lib/rpc'
 import { useTituloPagina } from '@/lib/use-titulo'
 
-const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
-const MESES_LONGOS = [
-  'janeiro',
-  'fevereiro',
-  'março',
-  'abril',
-  'maio',
-  'junho',
-  'julho',
-  'agosto',
-  'setembro',
-  'outubro',
-  'novembro',
-  'dezembro',
-]
-
+/** Data de `n` dias atrás no formato AAAA-MM-DD (o período padrão são os últimos 90 dias). */
 function diasAtras(n: number) {
   const d = new Date(`${hojeISO()}T12:00:00`)
   d.setDate(d.getDate() - n)
   return d.toISOString().slice(0, 10)
 }
 
+/** Aceita só datas no formato AAAA-MM-DD vindas do endereço da página. */
 const DATA = /^\d{4}-\d{2}-\d{2}$/
 
+/** Cartão com um número grande e uma explicação curta. */
 function Indicador({ valor, rotulo, detalhe }: { valor: string; rotulo: string; detalhe?: string }) {
   return (
     <div className="rounded-xl border bg-card p-5">
@@ -58,6 +45,8 @@ function Indicador({ valor, rotulo, detalhe }: { valor: string; rotulo: string; 
 
 export function PaginaAdminIndicadores() {
   useTituloPagina('Indicadores')
+  // O período e a categoria ficam no endereço (?de=...&ate=...), assim dá para recarregar ou
+  // compartilhar o link mantendo os filtros. Valores inválidos voltam para o padrão.
   const [params, setParams] = useSearchParams()
   const inicio = DATA.test(params.get('de') ?? '') ? params.get('de')! : diasAtras(89)
   const fim = DATA.test(params.get('ate') ?? '') ? params.get('ate')! : hojeISO()
@@ -67,10 +56,11 @@ export function PaginaAdminIndicadores() {
 
   const consulta = useQuery({
     queryKey: ['admin', 'indicadores', inicio, fim, categoria],
-    placeholderData: keepPreviousData,
+    placeholderData: keepPreviousData, // mantém os números antigos na tela enquanto carrega os novos
     queryFn: () => chamarRpc('indicadores_admin', { p_inicio: inicio, p_fim: fim, p_categoria: categoria }),
   })
 
+  /** Muda um filtro no endereço, recusando período com início depois do fim. */
   const alterar = (k: string, v: string) => {
     const novos = new URLSearchParams(params)
     novos.set('de', inicio)
@@ -84,6 +74,7 @@ export function PaginaAdminIndicadores() {
     setParams(novos)
   }
 
+  // Exporta a planilha CSV (abre no Excel) com os objetos do período, sem nenhum dado pessoal.
   const exportar = useMutation({
     mutationFn: async () => {
       const linhas = await chamarRpc('relatorio_itens_admin', { p_inicio: inicio, p_fim: fim, p_categoria: categoria })
@@ -115,13 +106,14 @@ export function PaginaAdminIndicadores() {
     onError: (e) => toast.error(mensagemErro(e)),
   })
 
+  // Prepara os dados do gráfico de devoluções: "2026-03" vira "mar/26" (e "março de 2026" para leitores de tela).
   const d = consulta.data
   const meses =
     d?.devolucoes_por_mes.map((m) => {
       const [ano, mes] = m.mes.split('-').map(Number)
       return {
-        rotulo: `${MESES[mes - 1]}/${String(ano).slice(2)}`,
-        rotuloLongo: `${MESES_LONGOS[mes - 1]} de ${ano}`,
+        rotulo: `${nomeMes(mes, true)}/${String(ano).slice(2)}`,
+        rotuloLongo: `${nomeMes(mes)} de ${ano}`,
         valor: m.total,
       }
     }) ?? []

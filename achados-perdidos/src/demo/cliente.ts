@@ -21,12 +21,13 @@ import {
 import { ErroBanco, ordenarNotificacoes, RegrasDemo } from './regras'
 import { fotoExemplo } from './fotos'
 
-type Linha = Record<string, unknown>
-type Resposta<T = unknown> = { data: T; error: unknown }
+type Linha = Record<string, unknown> // uma linha de tabela
+type Resposta<T = unknown> = { data: T; error: unknown } // mesmo formato de resposta do supabase-js
 type Evento = 'INITIAL_SESSION' | 'SIGNED_IN' | 'SIGNED_OUT' | 'USER_UPDATED'
 type Ouvinte = (evento: Evento, sessao: SessaoDemo | null) => void
 export type SessaoDemo = { user: { id: string; email: string }; access_token: string }
 
+/** Colunas das configurações que qualquer pessoa pode ler (as outras, como os limites internos, não). */
 const COLUNAS_PUBLICAS_CONFIG: (keyof Configuracoes)[] = [
   'id',
   'nome_instituicao',
@@ -46,20 +47,24 @@ const COLUNAS_PUBLICAS_CONFIG: (keyof Configuracoes)[] = [
   'atualizado_em',
 ]
 
+/** Converte um erro das regras no formato de erro que o Supabase devolveria. */
 function falha(erro: unknown): Resposta<null> {
   if (erro instanceof ErroBanco)
     return { data: null, error: { message: erro.message, hint: erro.hint, code: erro.code } }
   return { data: null, error: { message: erro instanceof Error ? erro.message : String(erro) } }
 }
 
+/** Erro igual ao do PostgreSQL quando falta permissão (código 42501). */
 const semPermissao = () => ({ message: 'permission denied', code: '42501' })
 
+/** Cria o cliente falso. O resto do site o usa sem saber que não é o Supabase de verdade. */
 export function criarClienteDemo() {
   let estado: Estado | null = carregarEstado()
   let preparando: Promise<Estado> | null = null
   let arquivos = lerArquivos()
   const ouvintes = new Set<Ouvinte>()
 
+  /** Devolve o "banco" do navegador; na primeira vez, cria os dados de exemplo (só uma vez, mesmo com chamadas simultâneas). */
   async function obterEstado() {
     if (estado) return estado
     preparando ??= criarEstadoInicial().then((novo) => {
@@ -70,16 +75,19 @@ export function criarClienteDemo() {
     return preparando
   }
 
+  /** Quem está logado agora (o id fica guardado no navegador). */
   function sessaoAtual(e: Estado): SessaoDemo | null {
     const id = lerSessao()
     const usuario = id ? e.usuarios.find((u) => u.id === id) : undefined
     return usuario ? { user: { id: usuario.id, email: usuario.email }, access_token: 'demonstracao' } : null
   }
 
+  /** Avisa a tela que alguém entrou ou saiu da conta (igual ao onAuthStateChange do Supabase). */
   function emitir(evento: Evento, sessao: SessaoDemo | null) {
     for (const o of ouvintes) o(evento, sessao)
   }
 
+  /** Cria as regras de negócio já sabendo quem é o usuário atual. */
   async function regras() {
     const e = await obterEstado()
     return {
@@ -108,6 +116,7 @@ export function criarClienteDemo() {
 
   // ------------------------------------------------------------ leitura e escrita de tabelas (com as regras do RLS)
 
+  /** Linhas de cada tabela que o usuário pode ver: é a mesma lógica das políticas RLS do banco. */
   function visiveis(tabela: string, e: Estado, r: RegrasDemo, uid: string | null): Linha[] {
     const admin = r.ehAdmin()
     switch (tabela) {
@@ -132,6 +141,10 @@ export function criarClienteDemo() {
     }
   }
 
+  /**
+   * Imita o "construtor de consultas" do supabase-js: from('tabela').select().eq(...).order(...).
+   * Cada método guarda um filtro e devolve o próprio objeto; ao final, a consulta roda sobre `visiveis`.
+   */
   function consulta(tabela: string) {
     const filtros: ((l: Linha) => boolean)[] = []
     const ordem: [string, boolean][] = []
@@ -280,9 +293,11 @@ export function criarClienteDemo() {
 
   // ------------------------------------------------------------ cliente
 
+  // Objeto com as mesmas partes do supabase-js: auth (login), from (tabelas), rpc (funções) e storage (fotos).
   const cliente = {
     modoDemonstracao: true as const,
 
+    // Login, cadastro, sessão e senha, com as contas guardadas no navegador.
     auth: {
       async getSession() {
         const e = await obterEstado()
@@ -382,6 +397,7 @@ export function criarClienteDemo() {
 
     from: (tabela: string) => consulta(tabela),
 
+    // Chamar uma "função do banco" executa o método de mesmo nome em regras.ts, como uma transação.
     async rpc(nome: string, args: Record<string, unknown> = {}) {
       const { r } = await regras()
       // Só as funções no formato do banco (snake_case) são chamáveis; métodos internos usam camelCase.
@@ -394,6 +410,7 @@ export function criarClienteDemo() {
       )
     },
 
+    // Fotos: guardadas no navegador como texto (base64), com as mesmas permissões do bucket privado.
     storage: {
       from: () => ({
         async upload(caminho: string, arquivo: Blob) {

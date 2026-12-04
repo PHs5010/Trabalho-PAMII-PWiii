@@ -13,8 +13,9 @@ import { totalDe } from '@/lib/rpc'
 import { useTituloPagina } from '@/lib/use-titulo'
 import type { StatusSolicitacao } from '@/types/database'
 
-const POR_PAGINA = 20
+const POR_PAGINA = 20 // pedidos por página
 
+/** Fila de pedidos de recuperação, filtrável por situação. Clicar num pedido abre a análise. */
 export function PaginaAdminSolicitacoes() {
   useTituloPagina('Solicitações — administração')
   const [params, setParams] = useSearchParams()

@@ -20,7 +20,8 @@ export const rotas: RouteObject[] = [
     // Nada a mostrar antes da primeira página carregar (evita o aviso do React Router).
     hydrateFallbackElement: <></>,
     children: [
-      { index: true, element: <PaginaInicio /> },
+      // ---------------- Páginas públicas (qualquer pessoa, sem login)
+      { index: true, element: <PaginaInicio /> }, // a inicial vem pronta, sem esperar carregar
       {
         path: 'como-funciona',
         lazy: pagina(() => import('@/pages/publico/como-funciona').then((m) => ({ default: m.PaginaComoFunciona }))),
@@ -33,6 +34,7 @@ export const rotas: RouteObject[] = [
         path: 'privacidade',
         lazy: pagina(() => import('@/pages/publico/privacidade').then((m) => ({ default: m.PaginaPrivacidade }))),
       },
+      // ---------------- Login e cadastro
       { path: 'entrar', lazy: pagina(() => import('@/pages/auth/entrar').then((m) => ({ default: m.PaginaEntrar }))) },
       {
         path: 'cadastro',
@@ -46,6 +48,7 @@ export const rotas: RouteObject[] = [
         path: 'redefinir-senha',
         lazy: pagina(() => import('@/pages/auth/redefinir-senha').then((m) => ({ default: m.PaginaRedefinirSenha }))),
       },
+      // ---------------- Busca e detalhe dos objetos (públicos)
       {
         path: 'objetos',
         lazy: pagina(() => import('@/pages/publico/objetos').then((m) => ({ default: m.PaginaObjetos }))),
@@ -54,6 +57,7 @@ export const rotas: RouteObject[] = [
         path: 'objetos/:id',
         lazy: pagina(() => import('@/pages/publico/objeto-detalhe').then((m) => ({ default: m.PaginaObjetoDetalhe }))),
       },
+      // ---------------- Páginas de quem entrou na conta (RotaPrivada manda para o login se não entrou)
       {
         element: <RotaPrivada />,
         children: [
@@ -107,6 +111,8 @@ export const rotas: RouteObject[] = [
           },
         ],
       },
+      // ---------------- Painel da administração (só administradores; todas usam o LayoutAdmin com menu lateral)
+      // Esconder a página é só conforto: quem protege os dados de verdade é o banco (RLS e funções).
       {
         path: 'admin',
         element: <RotaPrivada somenteAdmin />,
@@ -194,7 +200,7 @@ export const rotas: RouteObject[] = [
           },
         ],
       },
-      { path: '*', element: <PaginaNaoEncontrada /> },
+      { path: '*', element: <PaginaNaoEncontrada /> }, // qualquer outro endereço
     ],
   },
 ]

@@ -2,7 +2,6 @@
  * Administração › Usuários: aprovar cadastros, desativar contas e gerenciar acesso administrativo.
  */
 import { useState, type FormEvent } from 'react'
-import { useSearchParams } from 'react-router-dom'
 import { Search, ShieldCheck, ShieldOff, UserCheck, UserX } from 'lucide-react'
 import { CabecalhoPagina } from '@/components/common/cabecalho-pagina'
 import { ConfirmarAcao } from '@/components/common/confirmar-acao'
@@ -18,9 +17,14 @@ import { useUsuariosAdmin } from '@/features/admin/consultas'
 import { useAcaoAdmin } from '@/features/admin/use-acao-admin'
 import { SITUACAO_CONTA, VINCULO, formatarData } from '@/lib/rotulos'
 import { chamarRpc, totalDe } from '@/lib/rpc'
+import { useFiltrosEndereco } from '@/lib/use-filtros-endereco'
 import { useTituloPagina } from '@/lib/use-titulo'
 import type { SituacaoConta, UsuarioAdmin } from '@/types/database'
 
+/**
+ * Botões de uma conta: aprovar, suspender/reativar e dar ou tirar o papel de administrador.
+ * O banco impede, por exemplo, tirar o último administrador ativo.
+ */
 function AcoesUsuario({ usuario }: { usuario: UsuarioAdmin }) {
   const situacao = useAcaoAdmin(
     ({ para, motivo }: { para: SituacaoConta; motivo?: string }) =>
@@ -86,25 +90,18 @@ function AcoesUsuario({ usuario }: { usuario: UsuarioAdmin }) {
   )
 }
 
+/** Lista de contas com busca por nome/e-mail e filtro por situação (guardados no endereço da página). */
 export function PaginaAdminUsuarios() {
   useTituloPagina('Usuários')
   const { perfil } = useAuth()
-  const [params, setParams] = useSearchParams()
+  // Filtros e página ficam no endereço (?status=...&pagina=2); mudar um filtro volta à página 1.
+  const [params, alterar] = useFiltrosEndereco()
   const busca = params.get('busca') ?? ''
   const situacaoParam = params.get('situacao') ?? ''
   const situacao = situacaoParam in SITUACAO_CONTA ? (situacaoParam as SituacaoConta) : undefined
   const pagina = Math.max(1, Number(params.get('pagina')) || 1)
   const [texto, setTexto] = useState(busca)
   const consulta = useUsuariosAdmin({ p_busca: busca || undefined, p_situacao: situacao, p_pagina: pagina })
-  const alterar = (m: Record<string, string>) => {
-    const novos = new URLSearchParams(params)
-    for (const [k, v] of Object.entries(m)) {
-      if (v) novos.set(k, v)
-      else novos.delete(k)
-    }
-    if (!('pagina' in m)) novos.delete('pagina')
-    setParams(novos)
-  }
 
   return (
     <div className="space-y-6">

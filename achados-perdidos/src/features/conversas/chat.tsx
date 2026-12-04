@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils'
 import type { ConversaDetalhe, MensagemConversa } from '@/types/database'
 import { CampoMensagem } from './campo-mensagem'
 
+/** Nome mostrado acima de cada mensagem (só o primeiro nome, que é o que o banco devolve). */
 function nomeDoLado(c: ConversaDetalhe, m: MensagemConversa) {
   if (m.minha) return 'Você'
   if (m.lado === 'autor') return c.autor_nome
@@ -25,22 +26,26 @@ function nomeDoLado(c: ConversaDetalhe, m: MensagemConversa) {
   return 'Conta removida'
 }
 
+/** Lista de mensagens em balões + campo para escrever. Usado pelos alunos e pela secretaria. */
 export function Chat({ conversa }: { conversa: ConversaDetalhe }) {
   const queryClient = useQueryClient()
   const admin = conversa.meu_papel === 'admin'
   const fim = useRef<HTMLDivElement>(null)
   const total = conversa.mensagens.length
 
+  // Quando chega mensagem nova, rola a tela até a última.
   useEffect(() => {
     fim.current?.scrollIntoView?.({ block: 'nearest' })
   }, [total])
 
   const atualizar = () => queryClient.invalidateQueries({ queryKey: ['conversas'] })
+  // Enviar: o banco recusa telefone, e-mail e link mesmo que alguém burle o aviso da tela.
   const enviar = useMutation({
     mutationFn: (texto: string) => chamarRpc('enviar_mensagem_conversa', { p_id: conversa.id, p_texto: texto }),
     onSuccess: atualizar,
     onError: (e) => toast.error(mensagemErro(e)),
   })
+  // Denunciar uma mensagem recebida: a secretaria é avisada e vê a mensagem destacada.
   const denunciar = useMutation({
     mutationFn: (a: { mensagem: string; motivo: string }) =>
       chamarRpc('denunciar_mensagem', { p_mensagem: a.mensagem, p_motivo: a.motivo }),
@@ -50,6 +55,7 @@ export function Chat({ conversa }: { conversa: ConversaDetalhe }) {
     },
     onError: (e) => toast.error(mensagemErro(e)),
   })
+  // Só a secretaria: esconde a mensagem dos alunos (ela continua guardada para a administração).
   const ocultar = useMutation({
     mutationFn: (a: { mensagem: string; motivo: string }) =>
       chamarRpc('ocultar_mensagem', { p_mensagem: a.mensagem, p_motivo: a.motivo }),
@@ -60,6 +66,7 @@ export function Chat({ conversa }: { conversa: ConversaDetalhe }) {
     onError: (e) => toast.error(mensagemErro(e)),
   })
 
+  // Mensagens com denúncia em aberto ganham uma borda vermelha na visão da secretaria.
   const denunciadas = new Set(
     conversa.administracao?.denuncias.filter((d) => d.status === 'aberta').map((d) => d.mensagem_id),
   )
@@ -68,6 +75,7 @@ export function Chat({ conversa }: { conversa: ConversaDetalhe }) {
     <div className="space-y-4">
       <ol className="space-y-3" aria-label="Mensagens">
         {conversa.mensagens.map((m) => {
+          // Como no WhatsApp: as minhas à direita. Para a secretaria, quem registrou o objeto fica à direita.
           const direita = admin ? m.lado === 'autor' : m.minha
           return (
             <li key={m.id} className={cn('flex flex-col gap-1', direita ? 'items-end' : 'items-start')}>

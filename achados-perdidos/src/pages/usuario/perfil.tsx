@@ -27,6 +27,10 @@ import { chamarRpc } from '@/lib/rpc'
 import { obterSupabase } from '@/lib/supabase'
 import type { Perfil } from '@/types/database'
 
+/**
+ * Nome, vínculo e turma. Grava direto na tabela `perfis`: o banco só deixa a pessoa mudar a própria
+ * linha e só essas colunas (o papel de administrador, por exemplo, nunca pode ser alterado daqui).
+ */
 function FormularioDados({ perfil }: { perfil: Perfil }) {
   const { recarregarPerfil } = useAuth()
   const { register, handleSubmit, formState } = useForm<DadosPerfil>({
@@ -78,6 +82,7 @@ function FormularioDados({ perfil }: { perfil: Perfil }) {
 }
 
 /** Liga ou desliga os avisos por e-mail (salva na hora). */
+/** Liga ou desliga os avisos por e-mail (os avisos dentro do site continuam sempre). */
 function AvisosEmail({ perfil }: { perfil: Perfil }) {
   const { recarregarPerfil } = useAuth()
   const salvar = useMutation({
@@ -116,6 +121,7 @@ function AvisosEmail({ perfil }: { perfil: Perfil }) {
   )
 }
 
+/** Troca de senha, feita pelo serviço de login do Supabase. */
 function FormularioSenha() {
   const { register, handleSubmit, formState, reset } = useForm<DadosNovaSenha>({
     resolver: zodResolver(esquemaNovaSenha),
@@ -151,6 +157,10 @@ function FormularioSenha() {
   )
 }
 
+/**
+ * Direitos da LGPD: baixar uma cópia de todos os seus dados (arquivo JSON) e excluir a conta.
+ * A exclusão pede que a pessoa digite uma frase de confirmação, para não acontecer por engano.
+ */
 function MeusDados() {
   const { sair } = useAuth()
   const navegar = useNavigate()

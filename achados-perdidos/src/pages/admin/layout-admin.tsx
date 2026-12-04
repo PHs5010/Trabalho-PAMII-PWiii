@@ -19,6 +19,7 @@ import { useResumoAdmin } from '@/features/admin/consultas'
 import { cn } from '@/lib/utils'
 import type { ResumoAdmin } from '@/types/database'
 
+/** Itens do menu lateral. `contador` mostra quantas pendências há (ex.: objetos aguardando moderação). */
 const ITENS: { para: string; rotulo: string; icone: typeof Gauge; contador?: (r: ResumoAdmin) => number }[] = [
   { para: '/admin', rotulo: 'Visão geral', icone: Gauge },
   { para: '/admin/indicadores', rotulo: 'Indicadores', icone: ChartColumn },
@@ -33,6 +34,7 @@ const ITENS: { para: string; rotulo: string; icone: typeof Gauge; contador?: (r:
   { para: '/admin/auditoria', rotulo: 'Auditoria', icone: History },
 ]
 
+/** Estrutura das páginas da administração: menu à esquerda (no celular, no topo) e a página à direita. */
 export function LayoutAdmin() {
   const { data: resumo } = useResumoAdmin()
   return (

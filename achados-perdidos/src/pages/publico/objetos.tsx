@@ -16,6 +16,7 @@ import { BarraBusca, PainelFiltros } from '@/features/itens/filtros-busca'
 import { escreverFiltros, lerFiltros, paraArgsBusca, POR_PAGINA, type Filtros } from '@/features/itens/filtros'
 import { useTituloPagina } from '@/lib/use-titulo'
 
+/** Cartões cinzas mostrados enquanto a busca carrega. */
 function EsqueletoGrade() {
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,14rem),1fr))] gap-4" aria-hidden="true">
@@ -33,6 +34,10 @@ function EsqueletoGrade() {
   )
 }
 
+/**
+ * Busca pública de objetos. Os filtros ficam no endereço da página (lerFiltros/escreverFiltros), e a
+ * busca em si é feita pelo banco (`buscar_itens`), tolerante a acentos e erros de digitação.
+ */
 export function PaginaObjetos() {
   const [params, setParams] = useSearchParams()
   const filtros = lerFiltros(params)
@@ -40,6 +45,7 @@ export function PaginaObjetos() {
   const topo = useRef<HTMLDivElement>(null)
 
   const alterar = (novos: Partial<Filtros>) => setParams(escreverFiltros({ ...filtros, ...novos }))
+  /** Troca de página e volta ao topo da lista. */
   const mudarPagina = (pagina: number) => {
     alterar({ pagina })
     topo.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })

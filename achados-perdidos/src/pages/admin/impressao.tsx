@@ -26,8 +26,10 @@ import type { ItemAdmin } from '@/types/database'
 /** Código curto do objeto (8 primeiros caracteres do identificador), para achar na caixa. */
 const codigoCurto = (id: string) => id.slice(0, 8).toUpperCase()
 
+/** Folha A4 do cartaz. Cores fixas (não do tema) porque sempre sai em papel branco. */
 function Cartaz() {
   const { data: c } = useConfiguracoes()
+  // "Escola" é o nome padrão de instalação; só mostra o nome se a administração já configurou.
   const escola = c && c.nome_instituicao !== 'Escola' ? c.nome_instituicao : null
   const endereco = urlPublica('/objetos')
   return (
@@ -61,6 +63,7 @@ function Cartaz() {
   )
 }
 
+/** Etiquetas em duas colunas, tracejadas para recortar com tesoura. */
 function Etiquetas({ itens }: { itens: ItemAdmin[] }) {
   return (
     <div className="grid grid-cols-2 gap-[6mm]">
@@ -90,17 +93,21 @@ function Etiquetas({ itens }: { itens: ItemAdmin[] }) {
   )
 }
 
+/** Página com as duas opções de impressão e a escolha dos objetos para as etiquetas. */
 export function PaginaAdminImpressao() {
   useTituloPagina('Cartaz e etiquetas')
   const [params] = useSearchParams()
+  // Objetos marcados. O botão "Etiqueta" da ficha do objeto abre esta página já com ele marcado (?item=...).
   const [selecionados, setSelecionados] = useState<Set<string>>(() => new Set(params.getAll('item')))
   const [imprimindo, setImprimindo] = useState<'cartaz' | 'etiquetas' | null>(null)
   const terminar = useCallback(() => setImprimindo(null), [])
-  useImprimir(imprimindo !== null, terminar)
+  useImprimir(imprimindo !== null, terminar) // abre a janela de impressão e limpa ao fechar
 
+  // Só objetos encontrados e publicados: são os que estão guardados na secretaria.
   const consulta = useItensAdmin({ p_tipo: 'encontrado', p_status: 'publicado', p_por_pagina: 100 })
   const itens = consulta.data ?? []
   const escolhidos = itens.filter((i) => selecionados.has(i.id))
+  /** Marca ou desmarca um objeto. */
   const alternar = (id: string, marcar: boolean) =>
     setSelecionados((atual) => {
       const novo = new Set(atual)
@@ -197,6 +204,7 @@ export function PaginaAdminImpressao() {
         </Card>
       </div>
 
+      {/* Conteúdo que vai para o papel: escondido na tela, só aparece na impressão */}
       {imprimindo && (
         <AreaImpressao>{imprimindo === 'cartaz' ? <Cartaz /> : <Etiquetas itens={escolhidos} />}</AreaImpressao>
       )}

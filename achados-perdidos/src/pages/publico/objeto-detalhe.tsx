@@ -26,6 +26,7 @@ import { STATUS_ITEM, formatarData, rotuloCor } from '@/lib/rotulos'
 import { useTituloPagina } from '@/lib/use-titulo'
 import { PaginaNaoEncontrada } from './nao-encontrada'
 
+/** Uma informação do objeto com ícone (categoria, cor, local, data...). */
 function Dado({ icone, rotulo, children }: { icone: ReactNode; rotulo: string; children: ReactNode }) {
   return (
     <div>
@@ -38,12 +39,18 @@ function Dado({ icone, rotulo, children }: { icone: ReactNode; rotulo: string; c
   )
 }
 
+/**
+ * Página pública de um objeto. Qualquer pessoa vê, mas o banco (`obter_item`) nunca devolve quem
+ * registrou nem as características ocultas. A tela muda conforme quem está vendo: o autor vê a
+ * situação do registro e os botões de editar; a administração vê o atalho para o painel.
+ */
 export function PaginaObjetoDetalhe() {
   const { id } = useParams()
   const { sessao, ehAdmin } = useAuth()
   const { data: item, isLoading, isError, refetch } = useItem(id)
   const { data: config } = useConfiguracoes()
   const { data: categorias } = useCategorias()
+  // O histórico só é buscado para o autor do registro.
   const historico = useHistorico('item', id, Boolean(item?.eh_autor))
   useTituloPagina(item?.titulo ?? 'Objeto')
 
@@ -56,6 +63,7 @@ export function PaginaObjetoDetalhe() {
     )
   if (!item) return <PaginaNaoEncontrada />
 
+  // Campos específicos da categoria que foram preenchidos (em encontrados o banco já os esconde).
   const camposExtras = categorias?.find((c) => c.id === item.categoria_id)?.campos_extras ?? []
   const extras = camposExtras.filter((c) => item.dados_extras[c.chave])
   const ehEncontrado = item.tipo === 'encontrado'
@@ -68,6 +76,7 @@ export function PaginaObjetoDetalhe() {
         </Link>
       </Button>
 
+      {/* Aviso só para o autor: por que o registro ainda não está público (moderação, rejeição...) */}
       {item.eh_autor && item.status !== 'publicado' && (
         <Alert variant={item.status === 'rejeitado' ? 'destructive' : 'info'}>
           <Info />
@@ -142,6 +151,7 @@ export function PaginaObjetoDetalhe() {
             </Button>
           )}
 
+          {/* Próximo passo: pedir a recuperação (objeto encontrado) ou avisar que achou (objeto perdido) */}
           <Card className="bg-accent/50">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">

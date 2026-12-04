@@ -1,11 +1,21 @@
 /**
  * Tipos do banco de dados (espelham supabase/migrations).
- * Escritos manualmente porque o gerador do Supabase CLI depende de Docker;
- * podem ser substituídos por `supabase gen types typescript` em um ambiente com Supabase.
+ * Escritos à mão, organizados por assunto, e conferidos com o banco pelos testes; o comando
+ * `supabase gen types typescript` gera uma versão automática equivalente.
  * Insert/Update refletem apenas o que a API permite (privilégios por coluna).
+ *
+ * Partes do arquivo:
+ *  1. Valores fixos (situações, tipos, papéis)
+ *  2. Conversas entre alunos
+ *  3. Tabelas
+ *  4. Argumentos e resultados das funções do banco (RPC)
+ *  5. `Database`: tudo junto no formato que o supabase-js entende
  */
 
+/** Objeto vazio: usado onde a API não permite inserir ou alterar nada. */
 type Nunca = { [_ in never]: never }
+
+// ================================================================ 1. VALORES FIXOS (enums do banco)
 
 export type PapelUsuario = 'usuario' | 'admin'
 export type SituacaoConta = 'pendente' | 'ativo' | 'desativado'
@@ -30,6 +40,8 @@ export type TipoNotificacao =
   | 'denuncia_recebida'
   | 'aviso_admin'
   | 'nova_mensagem'
+
+// ================================================================ 2. CONVERSAS ENTRE ALUNOS (migração 1300)
 
 /** Situação de uma conversa entre alunos (encerra sozinha quando o objeto sai do ar). */
 export type SituacaoConversa = 'aberta' | 'encerrada' | 'bloqueada'
@@ -101,6 +113,9 @@ export type ConversaAdmin = {
   total: number
 }
 
+// ================================================================ 3. TABELAS
+
+/** Campo específico de uma categoria (ex.: "Modelo" em Eletrônicos), com tamanho máximo. */
 export type CampoExtra = { chave: string; rotulo: string; max: number }
 
 export type Perfil = {
@@ -271,6 +286,9 @@ export type RegistroAuditoria = {
   criado_em: string
 }
 
+// ================================================================ 4. ARGUMENTOS E RESULTADOS DAS FUNÇÕES (RPC)
+
+/** Filtros da busca pública (`buscar_itens`). */
 export type ArgsBusca = {
   p_texto?: string
   p_tipo?: TipoItem
@@ -527,6 +545,9 @@ export type LinhaRelatorio = {
   data_devolucao: string | null
 }
 
+// ================================================================ 5. DATABASE (formato do supabase-js)
+
+/** Tabela que o navegador só pode ler. */
 type SomenteLeitura<Row> = { Row: Row; Insert: Nunca; Update: Nunca; Relationships: [] }
 
 type CamposCategoria = Pick<Categoria, 'nome' | 'slug' | 'icone' | 'campos_extras' | 'ordem' | 'ativa'>

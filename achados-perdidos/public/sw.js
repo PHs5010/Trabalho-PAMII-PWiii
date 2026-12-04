@@ -7,7 +7,7 @@
  * - Dados (Supabase) e qualquer outro endereço NUNCA passam pelo cache: informação de
  *   objetos, conversas e contas é sempre buscada no servidor.
  */
-const VERSAO = 'achados-v1.10.0'
+const VERSAO = 'achados-v1.10.1'
 const ESSENCIAIS = ['/', '/manifest.webmanifest', '/favicon.svg', '/icones/icone-192.png']
 
 self.addEventListener('install', (evento) => {

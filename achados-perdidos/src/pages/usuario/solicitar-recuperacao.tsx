@@ -24,6 +24,10 @@ import { chamarRpc } from '@/lib/rpc'
 import { useTituloPagina } from '@/lib/use-titulo'
 import { PaginaNaoEncontrada } from '@/pages/publico/nao-encontrada'
 
+/**
+ * Pedido de recuperação de um objeto encontrado. A pessoa explica por que é dela e descreve detalhes
+ * que não aparecem no anúncio; a secretaria compara com as características ocultas.
+ */
 export function PaginaSolicitarRecuperacao() {
   useTituloPagina('Pedir recuperação')
   const { id } = useParams()
@@ -31,7 +35,7 @@ export function PaginaSolicitarRecuperacao() {
   const queryClient = useQueryClient()
   const item = useItem(id)
   const [erroGeral, setErroGeral] = useState<string | null>(null)
-  const enviando = useRef(false)
+  const enviando = useRef(false) // trava contra clique duplo (enviaria dois pedidos)
   const { register, handleSubmit, control, formState } = useForm<DadosSolicitacao>({
     resolver: zodResolver(esquemaSolicitacao),
     defaultValues: { justificativa: '', caracteristicas: '', confirmacao: false },
@@ -59,6 +63,7 @@ export function PaginaSolicitarRecuperacao() {
   if (item.isLoading) return <Carregando />
   if (!item.data) return <PaginaNaoEncontrada />
   const i = item.data
+  // Só dá para pedir objetos encontrados e disponíveis, e nunca o próprio registro.
   if (i.tipo !== 'encontrado' || i.status !== 'publicado' || i.eh_autor) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16">

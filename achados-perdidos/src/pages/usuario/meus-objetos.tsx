@@ -16,6 +16,7 @@ import { SeloStatus, SeloTipo } from '@/features/itens/selos'
 import { formatarData } from '@/lib/rotulos'
 import { useTituloPagina } from '@/lib/use-titulo'
 
+/** Lista dos objetos que a pessoa registrou, em qualquer situação (em moderação, publicado, devolvido...). */
 export function PaginaMeusObjetos() {
   useTituloPagina('Meus objetos')
   const { perfil } = useAuth()
@@ -25,6 +26,7 @@ export function PaginaMeusObjetos() {
     enabled: Boolean(perfil),
     queryFn: () => listarMeusItens(perfil!.id),
   })
+  // Depois de ter a lista, busca a primeira foto de cada objeto para mostrar como capa.
   const ids = consulta.data?.map((i) => i.id) ?? []
   const { data: capas } = useQuery({
     queryKey: ['meus-itens', 'capas', ids],

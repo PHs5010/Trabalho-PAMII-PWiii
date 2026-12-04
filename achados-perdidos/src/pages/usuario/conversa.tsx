@@ -21,6 +21,7 @@ import { chamarRpc } from '@/lib/rpc'
 import { useTituloPagina } from '@/lib/use-titulo'
 import { PaginaNaoEncontrada } from '@/pages/publico/nao-encontrada'
 
+/** Página de uma conversa para um dos dois participantes (a secretaria usa a página dela, em /admin). */
 export function PaginaConversa() {
   const { id } = useParams()
   const queryClient = useQueryClient()
@@ -40,6 +41,7 @@ export function PaginaConversa() {
       .catch(() => undefined)
   }, [id, totalMensagens, queryClient])
 
+  // Encerrar: ninguém mais escreve, mas a conversa continua guardada para a secretaria.
   const encerrar = useMutation({
     mutationFn: () => chamarRpc('encerrar_conversa', { p_id: id! }),
     onSuccess: () => {
@@ -57,6 +59,7 @@ export function PaginaConversa() {
       </div>
     )
   if (!c || c.meu_papel === 'admin') return <PaginaNaoEncontrada />
+  // Nome de quem está do outro lado (sempre só o primeiro nome).
   const outro = c.meu_papel === 'autor' ? c.interessado_nome : c.autor_nome
 
   return (

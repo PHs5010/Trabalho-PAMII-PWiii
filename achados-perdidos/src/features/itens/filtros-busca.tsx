@@ -13,11 +13,13 @@ import { cn } from '@/lib/utils'
 import { useCategorias, useLocais } from './consultas'
 import { contarFiltrosAtivos, FILTROS_VAZIOS, type Filtros } from './filtros'
 
+/** Os filtros atuais e a função que os altera (a página guarda os filtros no endereço). */
 type Props = { filtros: Filtros; aoAlterar: (novos: Partial<Filtros>) => void }
 
+/** Campo de texto da busca. Só aplica ao enviar, para não buscar a cada letra digitada. */
 export function BarraBusca({ filtros, aoAlterar }: Props) {
   const [texto, setTexto] = useState(filtros.q)
-  useEffect(() => setTexto(filtros.q), [filtros.q])
+  useEffect(() => setTexto(filtros.q), [filtros.q]) // acompanha se o filtro mudar por fora (ex.: botão Voltar)
   const enviar = (e: FormEvent) => {
     e.preventDefault()
     aoAlterar({ q: texto.trim(), pagina: 1 })
@@ -47,11 +49,16 @@ export function BarraBusca({ filtros, aoAlterar }: Props) {
   )
 }
 
+/**
+ * Filtros de categoria, cor, local, período, tipo e situação. No celular ficam escondidos atrás de um
+ * botão que mostra quantos filtros estão ativos.
+ */
 export function PainelFiltros({ filtros, aoAlterar }: Props) {
   const [aberto, setAberto] = useState(false)
   const { data: categorias } = useCategorias()
   const { data: locais } = useLocais()
   const ativos = contarFiltrosAtivos(filtros)
+  // Cria a função que trata a mudança de um campo específico.
   const mudar = (campo: keyof Filtros) => (e: { target: { value: string } }) =>
     aoAlterar({ [campo]: e.target.value, pagina: 1 })
 

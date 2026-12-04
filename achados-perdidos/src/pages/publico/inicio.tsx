@@ -21,6 +21,7 @@ import { ListaEtapas } from './conteudo-processo'
 const MINIMO_PARA_INDICADORES = 5
 
 /** Título de seção com linha inferior e link opcional à direita. */
+/** Título de uma seção da página inicial, com link opcional ("ver todos"). */
 function TituloSecao({ id, titulo, link }: { id: string; titulo: string; link?: ReactNode }) {
   return (
     <div className="flex items-end justify-between gap-4 border-b pb-3">
@@ -43,6 +44,7 @@ function LinkSecao({ para, children }: { para: string; children: ReactNode }) {
   )
 }
 
+/** Campo de busca grande do topo: leva para a lista de objetos já filtrada pelo texto. */
 function BuscaDestaque() {
   const [texto, setTexto] = useState('')
   const navegar = useNavigate()
@@ -80,6 +82,7 @@ function BuscaDestaque() {
   )
 }
 
+/** Números reais da plataforma (objetos registrados, devolvidos...), vindos de `estatisticas_publicas`. */
 function Indicadores() {
   const { data, isPending, isError } = useEstatisticas()
   if (isError) return null
@@ -111,6 +114,7 @@ function Indicadores() {
   )
 }
 
+/** Atalhos por categoria, com a quantidade de objetos disponíveis em cada uma. */
 function Categorias() {
   const { data, isPending } = useEstatisticas()
   return (
@@ -143,6 +147,7 @@ function Categorias() {
   )
 }
 
+/** Os 4 objetos encontrados mais recentes. */
 function UltimosEncontrados() {
   const consulta = useBuscaItens({ p_tipo: 'encontrado', p_status: 'publicado', p_por_pagina: 4, p_pagina: 1 })
   return (
@@ -165,6 +170,7 @@ function UltimosEncontrados() {
   )
 }
 
+/** Página inicial: junta as seções acima. */
 export function PaginaInicio() {
   useTituloPagina()
   const { data: config } = useConfiguracoes()

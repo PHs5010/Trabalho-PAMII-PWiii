@@ -11,6 +11,7 @@ import { formatarDataHora } from '@/lib/rotulos'
 import { totalDe } from '@/lib/rpc'
 import { useTituloPagina } from '@/lib/use-titulo'
 
+/** Nome amigável de cada ação registrada pelo banco (o banco grava códigos como "aprovar_item"). */
 const ACOES: Record<string, string> = {
   aprovar_item: 'Aprovou publicação',
   rejeitar_item: 'Rejeitou publicação',
@@ -37,6 +38,7 @@ const ACOES: Record<string, string> = {
   excluir_conta: 'Conta excluída pelo titular',
 }
 
+/** Tipos de registro que podem ser filtrados. */
 const ENTIDADES: Record<string, string> = {
   itens: 'Objetos',
   solicitacoes: 'Solicitações',
@@ -47,6 +49,7 @@ const ENTIDADES: Record<string, string> = {
   configuracoes: 'Configurações',
 }
 
+/** Transforma os detalhes técnicos de uma ação numa frase curta (motivo, mudança de situação...). */
 function resumo(detalhes: Record<string, unknown>) {
   const partes: string[] = []
   if (typeof detalhes.motivo === 'string') partes.push(`Motivo: ${detalhes.motivo}`)
@@ -58,6 +61,10 @@ function resumo(detalhes: Record<string, unknown>) {
   return partes.join(' · ')
 }
 
+/**
+ * Registro de tudo o que a administração fez. Os registros são gravados por triggers no banco e não
+ * podem ser alterados nem apagados por ninguém, nem por administradores.
+ */
 export function PaginaAdminAuditoria() {
   useTituloPagina('Auditoria')
   const [params, setParams] = useSearchParams()

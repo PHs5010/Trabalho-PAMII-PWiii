@@ -25,6 +25,7 @@ import type {
 } from '@/types/database'
 import { caminhoFotoExemplo, type ChaveFoto } from './fotos'
 
+/** Conta de login da demonstração (a senha é guardada só como resumo SHA-256). */
 export type UsuarioDemo = { id: string; email: string; senhaHash: string }
 
 /** Tabelas das conversas entre alunos (migração 1300). */
@@ -61,6 +62,7 @@ export type ConversaDenunciaRegistro = {
   moderado_em: string | null
 }
 
+/** O "banco de dados" inteiro da demonstração: uma lista para cada tabela do Supabase. */
 export type Estado = {
   versao: number
   usuarios: UsuarioDemo[]
@@ -85,11 +87,13 @@ export type Estado = {
 }
 
 /** Mude ao alterar a forma do estado: dados salvos de versões antigas são recriados. */
+// Quando a estrutura muda, a versão sobe e os dados antigos do navegador são recriados.
 export const VERSAO = 5
 const CHAVE_ESTADO = 'achados-perdidos-demo:estado'
 const CHAVE_ARQUIVOS = 'achados-perdidos-demo:arquivos'
 const CHAVE_SESSAO = 'achados-perdidos-demo:sessao'
 
+/** Senha de todas as contas de exemplo (aparece na tela de login da demonstração). */
 export const SENHA_DEMO = 'Demo12345'
 export const USUARIOS_DEMO = [
   {
@@ -116,6 +120,7 @@ export const USUARIOS_DEMO = [
 
 // ---------------------------------------------------------------- utilitários
 
+/** Data e hora atual no formato ISO, como o banco grava. */
 export function agora() {
   return new Date().toISOString()
 }
@@ -125,12 +130,14 @@ export function hoje() {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })
 }
 
+/** Data de `n` dias antes de `base` (AAAA-MM-DD), usada para espalhar os dados de exemplo no tempo. */
 export function diasAtras(n: number, base = hoje()) {
   const d = new Date(`${base}T12:00:00Z`)
   d.setUTCDate(d.getUTCDate() - n)
   return d.toISOString().slice(0, 10)
 }
 
+/** Novo identificador único (UUID), igual aos do banco. */
 export function novoId() {
   return crypto.randomUUID()
 }
@@ -144,6 +151,7 @@ export async function resumoSenha(email: string, senha: string) {
 
 // ---------------------------------------------------------------- persistência
 
+/** Lê do armazenamento do navegador; devolve null se não existir ou se o navegador bloquear. */
 function lerJson<T>(chave: string): T | null {
   try {
     const texto = localStorage.getItem(chave)
@@ -153,6 +161,7 @@ function lerJson<T>(chave: string): T | null {
   }
 }
 
+/** Grava no armazenamento do navegador; devolve false se não houver espaço. */
 function gravarJson(chave: string, valor: unknown) {
   try {
     localStorage.setItem(chave, JSON.stringify(valor))
@@ -162,6 +171,7 @@ function gravarJson(chave: string, valor: unknown) {
   }
 }
 
+/** Carrega os dados salvos, ignorando os de uma versão antiga. */
 export function carregarEstado(): Estado | null {
   const estado = lerJson<Estado>(CHAVE_ESTADO)
   return estado && estado.versao === VERSAO ? estado : null
@@ -171,6 +181,7 @@ export function salvarEstado(estado: Estado) {
   gravarJson(CHAVE_ESTADO, estado)
 }
 
+/** Fotos enviadas na demonstração (caminho → imagem em base64). */
 export function lerArquivos(): Record<string, string> {
   return lerJson<Record<string, string>>(CHAVE_ARQUIVOS) ?? {}
 }
@@ -180,6 +191,7 @@ export function salvarArquivos(arquivos: Record<string, string>) {
   return gravarJson(CHAVE_ARQUIVOS, arquivos)
 }
 
+/** Id de quem está logado, ou null. */
 export function lerSessao(): string | null {
   try {
     return localStorage.getItem(CHAVE_SESSAO)
@@ -197,6 +209,7 @@ export function gravarSessao(usuarioId: string | null) {
   }
 }
 
+/** Botão "Recomeçar demonstração": apaga tudo e volta aos dados de exemplo. */
 export function apagarTudo() {
   try {
     for (const chave of [CHAVE_ESTADO, CHAVE_ARQUIVOS, CHAVE_SESSAO]) localStorage.removeItem(chave)
@@ -207,6 +220,7 @@ export function apagarTudo() {
 
 // ---------------------------------------------------------------- dados de referência (iguais a 0500_dados_iniciais.sql)
 
+/** Mudanças de situação permitidas (de → para), as mesmas da tabela transicoes_status do banco. */
 export const TRANSICOES: Record<'item' | 'solicitacao', [string, string][]> = {
   item: [
     ['em_moderacao', 'publicado'],
@@ -241,6 +255,7 @@ export const TRANSICOES: Record<'item' | 'solicitacao', [string, string][]> = {
   ],
 }
 
+/** Categorias iniciais: nome, identificador, ícone, ordem e campos específicos. */
 const CATEGORIAS: [string, string, string, number, Categoria['campos_extras']][] = [
   [
     'Roupas e agasalhos',
@@ -278,6 +293,7 @@ const CATEGORIAS: [string, string, string, number, Categoria['campos_extras']][]
   ['Outros', 'outros', 'package', 99, []],
 ]
 
+/** Locais iniciais da escola. */
 const LOCAIS = [
   'Sala de aula',
   'Pátio',

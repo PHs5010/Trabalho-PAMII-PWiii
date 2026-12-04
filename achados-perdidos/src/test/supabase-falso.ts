@@ -10,6 +10,7 @@ import type { Perfil } from '@/types/database'
 type Linha = Record<string, unknown>
 type Resposta = { data: unknown; error: unknown }
 
+/** Dados prontos que os testes podem usar. */
 export const CATEGORIAS = [
   {
     id: 1,
@@ -55,6 +56,7 @@ export const CONFIGURACOES = {
   atualizado_em: '',
 }
 
+/** Cria um perfil de exemplo; os testes trocam só os campos que importam. */
 export function perfilFalso(dados: Partial<Perfil> = {}): Perfil {
   return {
     id: 'usuario-1',
@@ -72,6 +74,7 @@ export function perfilFalso(dados: Partial<Perfil> = {}): Perfil {
   }
 }
 
+/** Imita from('tabela').select().eq()...: guarda os filtros e responde com as linhas do estado falso. */
 function criarConsulta(tabela: string, estado: EstadoFalso) {
   const filtros: [string, unknown][] = []
   const filtrosExtras: [string, string, unknown][] = []
@@ -137,6 +140,7 @@ function criarConsulta(tabela: string, estado: EstadoFalso) {
   return consulta
 }
 
+/** O que o teste prepara (sessão, tabelas, erros) e o que a tela enviou (atualizações e inserções). */
 type EstadoFalso = {
   sessao: { user: { id: string; email: string } } | null
   tabelas: Record<string, Linha[]>
@@ -152,6 +156,7 @@ type EstadoFalso = {
 
 const estado: EstadoFalso = { sessao: null, tabelas: {}, erros: {}, atualizacoes: [], insercoes: [] }
 
+/** Respostas das funções do banco quando o teste não define outra. */
 const respostasRpcPadrao: Record<string, unknown> = {
   buscar_itens: [],
   obter_item: [],
@@ -164,6 +169,7 @@ const respostasRpcPadrao: Record<string, unknown> = {
   },
 }
 
+/** O cliente falso em si. vi.fn() permite ao teste conferir com quais argumentos cada função foi chamada. */
 export const supabaseFalso = {
   estado,
   auth: {
@@ -193,6 +199,7 @@ export const supabaseFalso = {
 }
 
 /** Restaura o estado inicial; com `perfil`, simula uma pessoa logada. */
+/** Limpa tudo entre um teste e outro (opcionalmente já com alguém logado). */
 export function reiniciarSupabaseFalso({ perfil }: { perfil?: Perfil } = {}) {
   vi.clearAllMocks()
   estado.sessao = perfil ? { user: { id: perfil.id, email: perfil.email ?? '' } } : null

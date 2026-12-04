@@ -2,6 +2,21 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.10.1] — 2026-12-04
+
+Código mais fácil de ler e documentação em dia.
+
+### Alterado
+
+- Comentários explicando cada parte das páginas, componentes e regras: todo componente, função e ação
+  importante agora diz para que serve, e as rotas e os tipos do banco estão divididos em seções.
+- Código repetido reunido: nome dos meses (`nomeMes` em `lib/rotulos.ts`) e filtros guardados no endereço da
+  página (`lib/use-filtros-endereco.ts`).
+- Documentação atualizada: README, arquitetura, limitações, guias das pastas e guia do código agora incluem a
+  conversa protegida, o aplicativo, o QR Code, o relatório em PDF, os avisos por e-mail e os testes no Supabase
+  real; removidas frases que não valiam mais (ex.: "sem contato entre alunos", "tema só claro", cor verde).
+- Textos de "TCC" e "banca" trocados por "projeto" e "apresentação".
+
 ## [1.10.0] — 2026-12-04
 
 Conversa entre alunos, aplicativo no celular, QR Code, relatório em PDF e avisos por e-mail.

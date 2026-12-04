@@ -22,6 +22,7 @@ import { BotaoTema } from './botao-tema'
 import { Logo } from './logo'
 import { LINKS_PRINCIPAIS, LINKS_USUARIO } from './navegacao'
 
+/** Estilo dos links do menu; o da página atual fica destacado. */
 function classeLink({ isActive }: { isActive: boolean }) {
   return cn(
     'rounded-md px-3 py-2 text-sm transition-colors hover:text-foreground',
@@ -35,6 +36,10 @@ function primeiroNome(nome?: string) {
   return nome?.split(' ')[0] ?? 'Conta'
 }
 
+/**
+ * Barra do topo: logo, menu principal, sino de notificações e menu da conta. No celular, o menu
+ * vira uma gaveta lateral. O link "Administração" só aparece para administradores.
+ */
 export function Cabecalho() {
   const { sessao, perfil, ehAdmin, sair } = useAuth()
   const principais = ehAdmin ? [...LINKS_PRINCIPAIS, { para: '/admin', rotulo: 'Administração' }] : LINKS_PRINCIPAIS

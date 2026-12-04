@@ -47,6 +47,7 @@ src/
   pages/usuario        Páginas de quem está logado
   pages/admin          Painel da administração
   features/<área>      Lógica por funcionalidade: chamadas, consultas, validação e componentes
+                       (itens, solicitações, conversas, impressão, notificações, denúncias, admin...)
   components/ui        Componentes base (padrão shadcn/ui sobre Radix): botão, campo, diálogo...
   components/layout    Cabeçalho, rodapé, logo, estrutura das páginas
   components/common    Peças reutilizáveis: estados, paginação, gráfico, linha do tempo, diálogos
@@ -56,6 +57,8 @@ src/
   types/database.ts    Tipos das tabelas e funções do banco
 supabase/
   migrations/          Esquema, RLS, funções e dados de referência, em ordem
+  functions/           Função do servidor (Edge Function) que envia os avisos por e-mail
+  templates/           Modelos dos e-mails de confirmação e de troca de senha
 tests/
   banco/               Testes do banco (PostgreSQL real com simulação mínima de auth/storage)
   e2e/                 Testes de ponta a ponta (Playwright)
@@ -75,11 +78,33 @@ e de interface ficam ao lado do código (`*.test.ts(x)`).
 3. Após o sucesso, as consultas afetadas são invalidadas e recarregadas.
 4. Rotas privadas passam por `RotaPrivada`, que só melhora a experiência; quem protege os dados é o RLS.
 
+## Conversa protegida entre alunos
+
+Quem perdeu e quem encontrou podem conversar dentro do site (migração `1300_conversas.sql`). As tabelas
+`conversas` e `conversa_mensagens` não têm nenhuma permissão direta: tudo passa por funções que checam se a
+pessoa participa da conversa, mostram só o primeiro nome, recusam telefone, e-mail, link e rede social
+(`contato_proibido`, repetida em `src/lib/contato.ts` para avisar antes de enviar) e limitam a quantidade
+de mensagens. A secretaria lê as conversas, oculta mensagens e bloqueia conversas; a entrega continua sendo
+presencial na secretaria.
+
+## Avisos por e-mail
+
+Quando uma notificação é criada, um _Database Webhook_ do Supabase chama a função
+`supabase/functions/enviar-avisos`. Ela confere um segredo compartilhado, busca os dados do aviso com a
+chave de serviço (que fica só no servidor) e envia o e-mail pelo Resend. Cada usuário pode desligar os
+avisos no perfil. Passo a passo em [implantação](implantacao.md).
+
+## Aplicativo no celular (PWA)
+
+`public/manifest.webmanifest` e `public/sw.js` permitem instalar o site como aplicativo. O _service worker_
+guarda só os arquivos do próprio site (nunca respostas do Supabase), então os dados estão sempre atualizados.
+
 ## Design system
 
 Definido em `src/styles/global.css` como tokens CSS (cores, raios, sombras, fontes), com tema claro e escuro.
 Conceito visual: **minimalista limpo** — fundo branco, texto quase preto, escala de cinzas neutros e
-um único acento verde, usado com parcimônia (foco, item ativo, selo “Encontrado”, gráficos). Linhas
+um único acento índigo (`#4f46e5`, com degradê para violeta na marca), usado com parcimônia (botões
+principais, foco, item ativo, gráficos). Linhas
 finas e cartões com borda organizam o conteúdo, com espaçamento compacto. Fonte **Arial** em todo o site
 (fonte do sistema: abre instantaneamente e funciona sem internet), com títulos em negrito. Todas as combinações de texto e fundo foram
 conferidas para contraste WCAG AA nos dois temas; os componentes usam apenas tokens, nunca cores fixas.

@@ -35,6 +35,7 @@ import { obterSupabase } from '@/lib/supabase'
 import { useTituloPagina } from '@/lib/use-titulo'
 import type { CampoExtra, Categoria, Local } from '@/types/database'
 
+/** Opções de liga/desliga do formulário (cada uma vira uma caixa de seleção). */
 const OPCOES: {
   nome: 'exige_aprovacao_cadastro' | 'moderar_perdidos' | 'permitir_registro_encontrado'
   rotulo: string
@@ -57,6 +58,10 @@ const OPCOES: {
   },
 ]
 
+/**
+ * Formulário das regras gerais. Carrega os valores atuais, deixa editar e salva tudo de uma vez pela
+ * função `atualizar_configuracoes` do banco, que confere se quem chama é administrador e registra na auditoria.
+ */
 function FormularioConfiguracoes() {
   const consulta = useQuery({
     queryKey: ['admin', 'configuracoes'],
@@ -65,6 +70,8 @@ function FormularioConfiguracoes() {
   const { register, handleSubmit, control, reset, formState } = useForm<DadosConfiguracoes>({
     resolver: zodResolver(esquemaConfiguracoes),
   })
+  // Quando os dados chegam do banco, preenche o formulário. Listas viram texto (um item por linha)
+  // e números viram texto, porque os campos da tela sempre trabalham com texto.
   useEffect(() => {
     const c = consulta.data
     if (c)
@@ -77,6 +84,7 @@ function FormularioConfiguracoes() {
         limite_solicitacoes_ativas: String(c.limite_solicitacoes_ativas),
       })
   }, [consulta.data, reset])
+  // Ao salvar, o Zod converte o texto de volta (linhas → lista, texto → número) antes de enviar.
   const salvar = useAcaoAdmin((d: DadosConfiguracoes) => {
     const v = esquemaConfiguracoes.parse(d)
     return chamarRpc('atualizar_configuracoes', {
@@ -97,6 +105,7 @@ function FormularioConfiguracoes() {
       p_endereco: v.endereco,
     })
   }, 'Configurações salvas.')
+  // Arquiva agora os anúncios antigos sem pedidos (normalmente isso também acontece sozinho).
   const retencao = useAcaoAdmin(() => chamarRpc('aplicar_retencao'), 'Política de retenção aplicada.')
 
   if (consulta.isPending) return <Carregando />
@@ -159,7 +168,7 @@ function FormularioConfiguracoes() {
         <CardHeader>
           <CardTitle>Contato da secretaria</CardTitle>
           <CardDescription>
-            Canais oficiais exibidos no site. Todo contato sobre objetos passa pela secretaria.
+            Canais oficiais exibidos no site. A retirada dos objetos é sempre feita na secretaria.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
@@ -257,6 +266,10 @@ function FormularioConfiguracoes() {
   )
 }
 
+/**
+ * Janela para criar ou editar uma categoria (sem `categoria` = criar). Categorias e locais são gravados
+ * direto na tabela: o banco só aceita se quem grava for administrador (RLS) e registra na auditoria por trigger.
+ */
 function DialogoCategoria({ categoria }: { categoria?: Categoria }) {
   const [aberto, setAberto] = useState(false)
   const [nome, setNome] = useState(categoria?.nome ?? '')
@@ -276,6 +289,7 @@ function DialogoCategoria({ categoria }: { categoria?: Categoria }) {
     categoria ? 'Categoria atualizada.' : 'Categoria criada.',
   )
 
+  /** Confere o preenchimento antes de enviar e fecha a janela se der certo. */
   async function confirmar() {
     if (nome.trim().length < 2) return setErro('Informe o nome da categoria.')
     if (campos.some((c) => c.rotulo.trim().length < 2))
@@ -286,7 +300,7 @@ function DialogoCategoria({ categoria }: { categoria?: Categoria }) {
       await salvar.executar(undefined)
       setAberto(false)
     } catch {
-      /* toast */
+      /* o erro já aparece num aviso (toast) */
     }
   }
 
@@ -340,6 +354,8 @@ function DialogoCategoria({ categoria }: { categoria?: Categoria }) {
                         ? {
                             ...x,
                             rotulo: e.target.value,
+                            // A chave interna de um campo já salvo não muda, para não perder os
+                            // dados dos objetos antigos; campos novos ganham a chave a partir do rótulo.
                             chave: categoria?.campos_extras.some((o) => o.chave === x.chave)
                               ? x.chave
                               : chaveDoRotulo(e.target.value),
@@ -404,6 +420,7 @@ function DialogoCategoria({ categoria }: { categoria?: Categoria }) {
   )
 }
 
+/** Janela para criar ou editar um local da escola (sem `local` = criar). */
 function DialogoLocal({ local }: { local?: Local }) {
   const [aberto, setAberto] = useState(false)
   const [nome, setNome] = useState(local?.nome ?? '')
@@ -452,7 +469,7 @@ function DialogoLocal({ local }: { local?: Local }) {
                 await salvar.executar(undefined)
                 setAberto(false)
               } catch {
-                /* toast */
+                /* o erro já aparece num aviso (toast) */
               }
             }}
           >
@@ -464,6 +481,7 @@ function DialogoLocal({ local }: { local?: Local }) {
   )
 }
 
+/** Lê todas as categorias ou todos os locais, inclusive os desativados (só a administração vê esses). */
 function useTabela<T>(tabela: 'categorias' | 'locais') {
   return useQuery({
     queryKey: ['admin', tabela],
@@ -478,6 +496,7 @@ function useTabela<T>(tabela: 'categorias' | 'locais') {
   })
 }
 
+/** Listas de categorias e locais, com botões de editar e de ativar/desativar. */
 function ListaCadastros() {
   const categorias = useTabela<Categoria>('categorias')
   const locais = useTabela<Local>('locais')

@@ -170,7 +170,7 @@
         <li><div><b>Demonstração ao vivo</b><span class="d">Abra <code>entrega/achados-perdidos-demonstracao.html</code>. Entre como Ana, peça um objeto; entre como Secretaria, aprove e confirme a devolução.</span></div><span class="tempo">4 min</span></li>
         <li><div><b>Como o código está organizado</b><span class="d">Mostre o mapa das pastas e a ideia de “páginas, funcionalidades e banco”.</span></div><span class="tempo">3 min</span></li>
         <li><div><b>Um exemplo do começo ao fim</b><span class="d">Siga o pedido de recuperação: tela → validação → banco → notificação.</span></div><span class="tempo">3 min</span></li>
-        <li><div><b>Segurança e testes</b><span class="d">As regras ficam no banco; mais de 250 testes automáticos conferem tudo.</span></div><span class="tempo">2 min</span></li>
+        <li><div><b>Segurança e testes</b><span class="d">As regras ficam no banco; mais de 300 testes automáticos conferem tudo.</span></div><span class="tempo">2 min</span></li>
         <li><div><b>Limitações e próximos passos</b><span class="d">Use <code>docs/tecnico/limitacoes.md</code>: e-mails reais, teste com servidor Supabase real.</span></div><span class="tempo">1 min</span></li>
       </ol>
       <p style="margin-top:1rem">Contas da demonstração (senha <code>Demo12345</code>): <code>secretaria@demo.invalid</code> (administração), <code>ana@demo.invalid</code> e <code>bruno@demo.invalid</code> (alunos).</p>
@@ -223,12 +223,12 @@
 │   ├── main.tsx    <span class="n">ponto de entrada</span>
 │   ├── app/        <span class="n">aplicação e lista de páginas (rotas)</span>
 │   ├── pages/      <span class="n">telas: publico/, auth/, usuario/, admin/</span>
-│   ├── features/   <span class="n">regras de cada assunto: itens/, solicitacoes/, auth/...</span>
+│   ├── features/   <span class="n">regras de cada assunto: itens/, solicitacoes/, conversas/, impressao/...</span>
 │   ├── components/ <span class="n">peças visuais reaproveitadas</span>
 │   ├── lib/        <span class="n">conexão com o banco, erros, rótulos</span>
 │   ├── demo/       <span class="n">modo demonstração e fotos de exemplo</span>
 │   └── styles/     <span class="n">cores, fonte e temas</span>
-├── supabase/       <span class="n">banco de dados: migrations/ em ordem</span>
+├── supabase/       <span class="n">banco de dados: migrations/ em ordem e functions/ (e-mail)</span>
 ├── tests/          <span class="n">testes do banco, do navegador e do projeto</span>
 └── docs/           <span class="n">manuais e documentação técnica</span></code></pre>
       <div class="explica">
@@ -368,7 +368,7 @@ create policy solicitacoes_leitura on public.solicitacoes
         <table>
           <tbody>
             <tr><td>Detalhes ocultos</td><td>Marcas e características que só o dono conhece não aparecem no anúncio. Servem para conferir quem é o dono.</td></tr>
-            <tr><td>Sem contato direto</td><td>O site não mostra quem registrou o anúncio. Todo contato passa pela secretaria.</td></tr>
+            <tr><td>Conversa protegida</td><td>O site não mostra quem registrou o anúncio. Quem perdeu e quem encontrou conversam só pelo site, vendo apenas o primeiro nome; telefone, e-mail e links são bloqueados pelo banco, há botão de denúncia e a secretaria pode ler e bloquear a conversa. A entrega continua na secretaria.</td></tr>
             <tr><td>Fotos privadas</td><td>Ficam em armazenamento privado, com links temporários; a localização do celular é removida.</td></tr>
             <tr><td>Auditoria</td><td>Toda ação da administração fica registrada e não pode ser apagada.</td></tr>
             <tr><td>Chave pública</td><td>O site usa só a chave pública do Supabase. A chave secreta nunca aparece no código (um teste confere isso).</td></tr>
@@ -392,7 +392,7 @@ export const supabase = ambiente
 
     <section id="testes" aria-labelledby="t-testes">
       <h2 id="t-testes">Testes automáticos</h2>
-      <p>São mais de 250 testes que rodam sozinhos e conferem se tudo continua funcionando depois de cada mudança.</p>
+      <p>São mais de 300 testes que rodam sozinhos e conferem se tudo continua funcionando depois de cada mudança.</p>
       <div class="tabela">
         <table>
           <thead><tr><th>Tipo</th><th>O que confere</th><th>Onde</th></tr></thead>
@@ -416,10 +416,10 @@ export const supabase = ambiente
       <h2 id="t-perg">Perguntas prováveis na apresentação</h2>
       <details class="pergunta"><summary>Por que não guardar tudo direto no navegador?</summary><p>Porque qualquer pessoa poderia alterar os dados. O banco é a fonte da verdade e confere as permissões em cada pedido.</p></details>
       <details class="pergunta"><summary>E se alguém mentir que é o dono?</summary><p>O pedido precisa descrever características ocultas, que a secretaria compara. A entrega é presencial, com documento, e fica registrada.</p></details>
-      <details class="pergunta"><summary>Por que os alunos não conversam entre si pelo site?</summary><p>Para evitar golpes, cobranças e exposição de dados pessoais. A secretaria é o único ponto de contato.</p></details>
-      <details class="pergunta"><summary>Como você sabe que funciona?</summary><p>Pelos mais de 250 testes automáticos, que incluem testes de segurança e de acessibilidade, e pela demonstração ao vivo.</p></details>
+      <details class="pergunta"><summary>Não é perigoso deixar os alunos conversarem?</summary><p>Por isso a conversa é protegida: cada uma fica presa a um objeto, mostra só o primeiro nome, o banco recusa telefone, e-mail, link e rede social, tem limite de mensagens, botão de denúncia e a secretaria pode ler e bloquear. A entrega do objeto continua sendo na secretaria, com documento.</p></details>
+      <details class="pergunta"><summary>Como você sabe que funciona?</summary><p>Pelos mais de 300 testes automáticos, que incluem testes de segurança e de acessibilidade, e pela demonstração ao vivo.</p></details>
       <details class="pergunta"><summary>Você usou inteligência artificial?</summary><p>Responda com honestidade. Se usou, diga que foi uma ferramenta e mostre que entende o código explicando o exemplo do pedido do começo ao fim.</p></details>
-      <details class="pergunta"><summary>O que você melhoraria?</summary><p>Enviar avisos por e-mail, testar com um servidor Supabase real da escola e aplicar o sistema por um semestre para medir a taxa de devolução.</p></details>
+      <details class="pergunta"><summary>O que você melhoraria?</summary><p>Publicar o site num servidor Supabase da escola com os avisos por e-mail ligados, receber notificações no celular (push) e aplicar o sistema por um semestre para medir a taxa de devolução.</p></details>
     </section>
 
     <section id="glossario" aria-labelledby="t-glos">

@@ -53,6 +53,26 @@ export function formatarData(iso: string | null | undefined) {
   return `${dia}/${mes}/${ano}`
 }
 
+/** Nome do mês (1 = janeiro … 12 = dezembro), por extenso ou abreviado, como nos gráficos e relatórios. */
+const NOMES_MESES = [
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
+]
+export function nomeMes(mes: number, abreviado = false) {
+  const nome = NOMES_MESES[mes - 1]
+  return abreviado ? nome.slice(0, 3) : nome
+}
+
 export function hojeISO() {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })
 }

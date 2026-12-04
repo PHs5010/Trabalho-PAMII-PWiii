@@ -24,6 +24,10 @@ import { chamarRpc } from '@/lib/rpc'
 import { useTituloPagina } from '@/lib/use-titulo'
 import { PaginaNaoEncontrada } from '@/pages/publico/nao-encontrada'
 
+/**
+ * Tela onde a secretaria decide se a pessoa é mesmo a dona do objeto: mostra lado a lado o que ela
+ * descreveu e as características ocultas registradas no objeto.
+ */
 export function PaginaAdminSolicitacao() {
   useTituloPagina('Análise de pedido')
   const { id } = useParams()
@@ -32,6 +36,8 @@ export function PaginaAdminSolicitacao() {
   const [pergunta, setPergunta] = useState('')
   const [erroPergunta, setErroPergunta] = useState<string | null>(null)
 
+  // Cada ação chama uma função do banco, que confere a permissão, muda a situação do pedido,
+  // avisa o solicitante e grava na auditoria. useAcaoAdmin mostra o aviso e recarrega as listas.
   const analisar = useAcaoAdmin(
     () => chamarRpc('analisar_solicitacao', { p_id: id! }),
     'Análise iniciada. O solicitante foi avisado.',
@@ -55,12 +61,15 @@ export function PaginaAdminSolicitacao() {
 
   if (consulta.isPending) return <Carregando />
   if (consulta.isError) return <EstadoErro aoTentarNovamente={() => consulta.refetch()} />
+  // `administracao` só vem preenchido para administradores (o banco decide); sem ele, a página não existe.
   if (!consulta.data?.administracao) return <PaginaNaoEncontrada />
   const s = consulta.data
   const adm = s.administracao!
   const emAndamento = ['pendente', 'em_analise', 'aguardando_informacoes'].includes(s.status)
+  // Só aprova se o objeto ainda está publicado (outro pedido pode já ter sido aprovado).
   const podeAprovar = (s.status === 'pendente' || s.status === 'em_analise') && s.item.status === 'publicado'
 
+  /** Envia uma pergunta ao solicitante; o pedido fica "aguardando informações" até ele responder. */
   async function enviarPergunta() {
     if (pergunta.trim().length < 2) return setErroPergunta('Escreva a pergunta para o solicitante.')
     setErroPergunta(null)
@@ -68,7 +77,7 @@ export function PaginaAdminSolicitacao() {
       await perguntar.executar(pergunta.trim())
       setPergunta('')
     } catch {
-      /* toast */
+      /* o erro já aparece num aviso (toast) */
     }
   }
 
@@ -160,6 +169,7 @@ export function PaginaAdminSolicitacao() {
         </Alert>
       )}
 
+      {/* Comparação lado a lado: o que o solicitante disse × o que foi registrado em segredo no objeto */}
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
           <CardHeader>

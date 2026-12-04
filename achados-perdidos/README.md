@@ -8,11 +8,11 @@ React Hook Form + Zod, TanStack Query, Lucide; Supabase (PostgreSQL, Auth, Stora
 
 ## Funcionalidades
 
-| Para                  | O que faz                                                                                                                                                                                                                                                                                                                                      |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Visitantes            | Página inicial com busca, categorias, últimos encontrados e indicadores reais; busca com filtros (texto sem acento/tolerante a erros, categoria, cor, local, período, tipo, situação), ordenação e paginação; detalhes sem dados pessoais                                                                                                      |
-| Alunos e funcionários | Cadastro com e-mail institucional, login, recuperação de senha, perfil; registro de perdidos e encontrados com campos por categoria e até 3 fotos (sem metadados GPS); pedido de recuperação com verificação; mensagens com a administração; notificações; correspondências sugeridas; denúncias anônimas; baixar ou excluir os próprios dados |
-| Administração         | Moderação; análise de pedidos com características ocultas lado a lado; devolução em etapa própria; objetos, denúncias e usuários; indicadores com gráficos, taxa de recuperação e CSV; configurações, categorias e locais; auditoria imutável                                                                                                  |
+| Para                  | O que faz                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visitantes            | Página inicial com busca, categorias, últimos encontrados e indicadores reais; busca com filtros (texto sem acento/tolerante a erros, categoria, cor, local, período, tipo, situação), ordenação e paginação; detalhes sem dados pessoais                                                                                                                                                                                                                                                      |
+| Alunos e funcionários | Cadastro com e-mail institucional, login, recuperação de senha, perfil; registro de perdidos e encontrados com campos por categoria e até 3 fotos (sem metadados GPS); pedido de recuperação com verificação; mensagens com a administração; conversa protegida entre quem perdeu e quem encontrou (sem telefone, e-mail ou link); notificações no site e por e-mail; instalar como aplicativo no celular; correspondências sugeridas; denúncias anônimas; baixar ou excluir os próprios dados |
+| Administração         | Moderação; análise de pedidos com características ocultas lado a lado; devolução em etapa própria; objetos, denúncias e usuários; indicadores com gráficos, taxa de recuperação e CSV; leitura e bloqueio de conversas; cartaz e etiquetas com QR Code; relatório mensal em PDF; configurações, categorias e locais; auditoria imutável                                                                                                                                                        |
 
 **Fluxo de recuperação:** quem encontra entrega na secretaria e registra → o dono pede a recuperação
 descrevendo detalhes não publicados → a administração compara com as características ocultas, pode pedir
@@ -86,7 +86,8 @@ Como cada camada é testada:
   Inclui testes negativos (usuário comum chamando cada função administrativa, acesso a dados alheios etc.).
 - **Interface**: cliente Supabase falso (`src/test/supabase-falso.ts`) para verificar o que a tela envia.
 - **Ponta a ponta**: build de produção no Chromium com a API simulada (`tests/e2e/api-simulada.ts`).
-- Não houve teste contra um projeto Supabase real — veja [limitações](docs/tecnico/limitacoes.md).
+- **Supabase real**: o site de produção contra o Supabase rodando no computador (Docker), sem simulação.
+  Ainda não foi testado num projeto publicado na nuvem — veja [limitações](docs/tecnico/limitacoes.md).
 
 ## Estrutura de pastas
 
@@ -107,7 +108,7 @@ achados-perdidos/
 │   │   ├── auth/             entrar, cadastro, recuperar e redefinir senha
 │   │   ├── usuario/          registrar/editar objeto, meus objetos, pedidos, notificações, perfil
 │   │   └── admin/            painel da administração
-│   ├── features/             lógica por funcionalidade (auth, itens, solicitações, notificações, denúncias, admin, config)
+│   ├── features/             lógica por funcionalidade (auth, itens, solicitações, conversas, impressão, notificações, denúncias, admin, config)
 │   ├── components/
 │   │   ├── ui/               componentes base (padrão shadcn/ui sobre Radix)
 │   │   ├── layout/           cabeçalho, rodapé, logo, layout
@@ -118,7 +119,9 @@ achados-perdidos/
 │   ├── types/database.ts     tipos do banco
 │   └── test/                 utilitários dos testes de interface
 ├── supabase/                 Banco de dados
-│   ├── migrations/           esquema, funções, RLS, storage, fluxos, correspondências, indicadores, LGPD
+│   ├── migrations/           esquema, funções, RLS, storage, fluxos, correspondências, indicadores, LGPD, conversas, e-mail
+│   ├── functions/            função do servidor que envia os avisos por e-mail
+│   ├── templates/            modelos dos e-mails de confirmação e de senha
 │   ├── instalar-tudo.sql     todas as migrações num arquivo só (colar no SQL Editor)
 │   └── seed.sql              dados de DEMONSTRAÇÃO ([DEMO], @demo.invalid) — nunca em produção
 ├── tests/                    Testes fora do código do site
@@ -127,7 +130,7 @@ achados-perdidos/
 │   └── projeto/              verificações do projeto (segredos, cabeçalhos, padrões, instalação)
 ├── config/                   cabeçalhos de segurança HTTP (usados no build e nos testes)
 ├── scripts/                  gerar-instalacao.sh (gera o instalar-tudo.sql) e copiar-entrega.mjs
-├── public/                   arquivos estáticos (ícone, _headers, _redirects)
+├── public/                   arquivos estáticos (ícones, manifesto e service worker do app, _headers, _redirects)
 └── README.md · CHANGELOG.md · CONTRIBUTING.md · arquivos de configuração das ferramentas
 ```
 

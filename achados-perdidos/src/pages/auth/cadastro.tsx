@@ -22,6 +22,10 @@ import { mensagemErro } from '@/lib/erros'
 import { modoDemonstracao, obterSupabase } from '@/lib/supabase'
 import { MolduraAuth } from './moldura-auth'
 
+/**
+ * Criação de conta. O banco confere se o e-mail é do domínio da escola (configurado pela administração)
+ * e cria o perfil sozinho, por um trigger; o nome e o vínculo vão junto no cadastro.
+ */
 export function PaginaCadastro() {
   const { sessao } = useAuth()
   const { data: config } = useConfiguracoes()
@@ -32,11 +36,12 @@ export function PaginaCadastro() {
     defaultValues: { vinculo: 'aluno', aceite: false as unknown as true },
   })
 
-  if (sessao) return <Navigate to="/" replace />
+  if (sessao) return <Navigate to="/" replace /> // quem já entrou não precisa se cadastrar
 
   const dominios = config?.dominios_permitidos ?? []
   const erros = formState.errors
 
+  // Cria a conta no serviço de login do Supabase. O link do e-mail de confirmação volta para /entrar.
   const enviar = handleSubmit(async (dados) => {
     setErroGeral(null)
     const valores = esquemaCadastro.parse(dados)

@@ -21,6 +21,10 @@ import { chamarRpc, totalDe } from '@/lib/rpc'
 import { useTituloPagina } from '@/lib/use-titulo'
 import type { DenunciaAdmin, StatusDenuncia } from '@/types/database'
 
+/**
+ * Janela de decisão sobre uma denúncia: se procede, o que foi decidido e, se proceder, se o anúncio
+ * deve ser removido. A decisão é obrigatória e fica registrada na auditoria.
+ */
 function DialogoDecisao({ denuncia }: { denuncia: DenunciaAdmin }) {
   const [aberto, setAberto] = useState(false)
   const [procedente, setProcedente] = useState<'sim' | 'nao' | ''>('')
@@ -37,6 +41,7 @@ function DialogoDecisao({ denuncia }: { denuncia: DenunciaAdmin }) {
       }),
     'Denúncia analisada.',
   )
+  /** Confere o preenchimento antes de enviar e fecha a janela se der certo. */
   async function confirmar() {
     if (!procedente) return setErro('Indique se a denúncia procede.')
     if (decisao.trim().length < 5) return setErro('Descreva a decisão (pelo menos 5 caracteres).')
@@ -45,7 +50,7 @@ function DialogoDecisao({ denuncia }: { denuncia: DenunciaAdmin }) {
       await acao.executar(undefined)
       setAberto(false)
     } catch {
-      /* toast */
+      /* o erro já aparece num aviso (toast) */
     }
   }
   return (
@@ -123,6 +128,7 @@ function DialogoDecisao({ denuncia }: { denuncia: DenunciaAdmin }) {
   )
 }
 
+/** Lista de denúncias de anúncios, filtrável por situação. */
 export function PaginaAdminDenuncias() {
   useTituloPagina('Denúncias')
   const [params, setParams] = useSearchParams()

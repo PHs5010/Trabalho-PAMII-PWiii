@@ -11,27 +11,13 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useConfiguracoes } from '@/features/config/use-configuracoes'
 import { mensagemErro } from '@/lib/erros'
-import { formatarData, formatarDataHora, hojeISO } from '@/lib/rotulos'
+import { formatarData, formatarDataHora, hojeISO, nomeMes } from '@/lib/rotulos'
 import { chamarRpc } from '@/lib/rpc'
 import type { Indicadores, LinhaRelatorio } from '@/types/database'
 import { AreaImpressao } from './impressao'
 import { useImprimir } from './utilidades'
 
-const MESES = [
-  'janeiro',
-  'fevereiro',
-  'março',
-  'abril',
-  'maio',
-  'junho',
-  'julho',
-  'agosto',
-  'setembro',
-  'outubro',
-  'novembro',
-  'dezembro',
-]
-
+/** Tudo o que o relatório precisa, buscado de uma vez antes de abrir a janela de impressão. */
 type Dados = { mes: string; inicio: string; fim: string; ind: Indicadores; devolucoes: LinhaRelatorio[] }
 
 /** Primeiro e último dia do mês "AAAA-MM" (sem passar de hoje). */
@@ -42,6 +28,7 @@ function limitesDoMes(mes: string) {
   return { inicio: `${mes}-01`, fim: fim > hojeISO() ? hojeISO() : fim }
 }
 
+/** Quadro com um número em destaque. */
 function Numero({ valor, rotulo }: { valor: string; rotulo: string }) {
   return (
     <div className="sem-quebra rounded-lg border border-[#e4e6ef] p-3">
@@ -51,10 +38,12 @@ function Numero({ valor, rotulo }: { valor: string; rotulo: string }) {
   )
 }
 
+/** A folha A4 do relatório. Usa cores fixas (não os temas) porque sempre sai em papel branco. */
 function Relatorio({ dados }: { dados: Dados }) {
   const { data: c } = useConfiguracoes()
   const { ind, devolucoes } = dados
   const [ano, m] = dados.mes.split('-').map(Number)
+  // A maior categoria ocupa a barra inteira; as outras ficam proporcionais a ela.
   const maior = Math.max(1, ...ind.por_categoria.map((p) => p.total))
   return (
     <article className="space-y-5 text-sm">
@@ -62,7 +51,7 @@ function Relatorio({ dados }: { dados: Dados }) {
         <div>
           <p className="text-xs font-semibold tracking-[0.18em] text-[#4f46e5] uppercase">Achados & Perdidos</p>
           <h1 className="text-2xl font-bold">
-            Relatório de {MESES[m - 1]} de {ano}
+            Relatório de {nomeMes(m)} de {ano}
           </h1>
           <p>{c && c.nome_instituicao !== 'Escola' ? c.nome_instituicao : 'Escola'}</p>
         </div>
@@ -159,11 +148,12 @@ function Relatorio({ dados }: { dados: Dados }) {
   )
 }
 
+/** Escolha do mês + botão. Ao clicar, busca os dados, monta a folha e abre a impressão. */
 export function BotaoRelatorioMensal() {
   const [mes, setMes] = useState(() => hojeISO().slice(0, 7))
   const [dados, setDados] = useState<Dados | null>(null)
   const terminar = useCallback(() => setDados(null), [])
-  useImprimir(dados !== null, terminar)
+  useImprimir(dados !== null, terminar) // imprime quando os dados chegam e limpa ao fechar a janela
 
   const gerar = useMutation({
     mutationFn: async (): Promise<Dados> => {
