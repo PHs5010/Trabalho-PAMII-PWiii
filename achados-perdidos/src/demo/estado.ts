@@ -48,7 +48,7 @@ export type Estado = {
 }
 
 /** Mude ao alterar a forma do estado: dados salvos de versões antigas são recriados. */
-export const VERSAO = 3
+export const VERSAO = 4
 const CHAVE_ESTADO = 'achados-perdidos-demo:estado'
 const CHAVE_ARQUIVOS = 'achados-perdidos-demo:arquivos'
 const CHAVE_SESSAO = 'achados-perdidos-demo:sessao'
@@ -57,12 +57,24 @@ export const SENHA_DEMO = 'Demo12345'
 export const USUARIOS_DEMO = [
   {
     email: 'secretaria@demo.invalid',
-    nome: 'Secretaria (demonstração)',
+    nome: 'Secretaria Acadêmica',
     papel: 'admin' as const,
     vinculo: 'funcionario' as const,
   },
-  { email: 'ana@demo.invalid', nome: 'Ana (demonstração)', papel: 'usuario' as const, vinculo: 'aluno' as const },
-  { email: 'bruno@demo.invalid', nome: 'Bruno (demonstração)', papel: 'usuario' as const, vinculo: 'aluno' as const },
+  {
+    email: 'ana@demo.invalid',
+    nome: 'Ana Beatriz Rocha',
+    papel: 'usuario' as const,
+    vinculo: 'aluno' as const,
+    turma: '2º Desenvolvimento de Sistemas',
+  },
+  {
+    email: 'bruno@demo.invalid',
+    nome: 'Bruno Henrique Lima',
+    papel: 'usuario' as const,
+    vinculo: 'aluno' as const,
+    turma: '3º Administração',
+  },
 ]
 
 // ---------------------------------------------------------------- utilitários
@@ -235,12 +247,12 @@ const LOCAIS = [
   'Cantina',
   'Biblioteca',
   'Quadra',
-  'Laboratório',
+  'Laboratório de informática',
+  'Auditório',
   'Banheiros',
   'Corredores',
   'Secretaria',
   'Entrada / portaria',
-  'Estacionamento',
   'Outro local',
 ]
 
@@ -255,21 +267,22 @@ export async function criarEstadoInicial(): Promise<Estado> {
     perfis: [],
     configuracoes: {
       id: 1,
-      nome_instituicao: 'Escola (demonstração)',
+      nome_instituicao: 'Etec Prof. Camargo Aranha',
       dominios_permitidos: ['aluno.cps.sp.gov.br'],
       emails_permitidos: [],
       exige_aprovacao_cadastro: false,
       moderar_perdidos: false,
       permitir_registro_encontrado: true,
-      local_retirada: 'Secretaria',
+      local_retirada: 'Secretaria acadêmica',
       instrucoes_retirada:
-        'Compareça ao local de retirada com um documento de identificação. A entrega só ocorre após conferência presencial.',
+        'Compareça à secretaria com documento com foto ou carteirinha da Etec. A entrega só ocorre após conferência presencial.',
       dias_retencao: 90,
       limite_itens_dia: 10,
       limite_solicitacoes_ativas: 5,
-      contato_email: 'secretaria@demo.invalid',
-      contato_telefone: '(11) 0000-0000',
-      horario_atendimento: 'Segunda a sexta, das 7h às 12h e das 13h às 17h',
+      contato_email: '',
+      contato_telefone: '',
+      horario_atendimento: 'Segunda a sexta, das 7h às 22h',
+      endereco: 'Rua Marcial, 25 - Mooca, São Paulo - SP, 03169-040',
       atualizado_em: criadoEm,
     },
     categorias: CATEGORIAS.map(([nome, slug, icone, ordem, campos_extras], i) => ({
@@ -306,7 +319,7 @@ export async function criarEstadoInicial(): Promise<Estado> {
       nome: u.nome,
       email: u.email,
       vinculo: u.vinculo,
-      turma: u.vinculo === 'aluno' ? '2º A (demo)' : null,
+      turma: ('turma' in u && u.turma) || null,
       papel: u.papel,
       situacao: 'ativo',
       anonimizado_em: null,
@@ -336,6 +349,9 @@ export async function criarEstadoInicial(): Promise<Estado> {
     detalhe?: string
     /** Foto real do objeto (src/demo/fotos). */
     foto?: ChaveFoto
+    /** Só para devolvidos: há quantos dias foi entregue e para quem. */
+    devolvidoHa?: number
+    recebedor?: string
   }
   const exemplos: Exemplo[] = [
     {
@@ -371,7 +387,7 @@ export async function criarEstadoInicial(): Promise<Estado> {
     {
       tipo: 'encontrado',
       titulo: 'Fone de ouvido branco',
-      descricao: 'Fone sem fio com estojo branco, encontrado no corredor do 2º andar.',
+      descricao: 'Fone sem fio com estojo branco, encontrado no corredor do 2º andar, perto das salas de DS.',
       categoria: 'eletronicos',
       local: 'Corredores',
       dias: 2,
@@ -420,6 +436,95 @@ export async function criarEstadoInicial(): Promise<Estado> {
       status: 'devolvido',
       oculto: 'Uma das chaves é de cadeado pequeno, com número gravado.',
       foto: 'chaves',
+      devolvidoHa: 16,
+      recebedor: 'Carlos Eduardo',
+    },
+    {
+      tipo: 'encontrado',
+      titulo: 'Calculadora financeira HP 12C',
+      descricao: 'Calculadora financeira esquecida no auditório depois da palestra de Contabilidade.',
+      categoria: 'eletronicos',
+      local: 'Auditório',
+      dias: 4,
+      cor: 'preto',
+      marca: 'HP',
+      autor: secretaria,
+      status: 'publicado',
+      oculto: 'Iniciais gravadas na parte de trás com corretivo.',
+      foto: 'calculadora',
+    },
+    {
+      tipo: 'encontrado',
+      titulo: 'Óculos de grau com armação preta',
+      descricao: 'Óculos de armação fina, sem estojo, encontrado numa mesa da biblioteca.',
+      categoria: 'acessorios',
+      local: 'Biblioteca',
+      dias: 6,
+      cor: 'preto',
+      autor: secretaria,
+      status: 'publicado',
+      oculto: 'Uma das hastes está levemente torta.',
+      foto: 'oculos',
+    },
+    {
+      tipo: 'perdido',
+      titulo: 'Boné xadrez azul e vermelho',
+      descricao: 'Perdi meu boné xadrez na quadra durante o interclasse.',
+      categoria: 'acessorios',
+      local: 'Quadra',
+      dias: 3,
+      cor: 'azul',
+      autor: bruno,
+      status: 'publicado',
+      oculto: 'Tem o número 10 escrito por dentro da aba.',
+      foto: 'bone',
+    },
+    {
+      tipo: 'encontrado',
+      titulo: 'Pen drive preto',
+      descricao: 'Pen drive deixado conectado num computador do laboratório de informática.',
+      categoria: 'eletronicos',
+      local: 'Laboratório de informática',
+      dias: 45,
+      cor: 'preto',
+      marca: 'SanDisk',
+      autor: secretaria,
+      status: 'devolvido',
+      oculto: 'Tem uma pasta chamada TCC com os arquivos do grupo.',
+      foto: 'pendrive',
+      devolvidoHa: 42,
+      recebedor: 'Larissa Martins',
+    },
+    {
+      tipo: 'encontrado',
+      titulo: 'Jaqueta jeans',
+      descricao: 'Jaqueta jeans azul-clara deixada numa cadeira do pátio.',
+      categoria: 'roupas',
+      local: 'Pátio',
+      dias: 70,
+      cor: 'azul',
+      extras: { tamanho: 'P' },
+      autor: secretaria,
+      status: 'devolvido',
+      oculto: 'Botton de banda preso no bolso interno.',
+      foto: 'jaqueta',
+      devolvidoHa: 66,
+      recebedor: 'Gabriel Souza',
+    },
+    {
+      tipo: 'encontrado',
+      titulo: 'Cabo de carregador USB',
+      descricao: 'Cabo trançado preto e amarelo, encontrado na tomada da sala 12.',
+      categoria: 'eletronicos',
+      local: 'Sala de aula',
+      dias: 30,
+      cor: 'preto',
+      autor: ana,
+      status: 'devolvido',
+      oculto: 'Fita isolante azul perto do conector.',
+      foto: 'cabo-carregador',
+      devolvidoHa: 27,
+      recebedor: 'Pedro Alves',
     },
     {
       tipo: 'perdido',
@@ -438,9 +543,10 @@ export async function criarEstadoInicial(): Promise<Estado> {
     {
       tipo: 'perdido',
       titulo: 'Mochila preta',
-      descricao: 'Mochila preta com bolso lateral, perdida perto do laboratório.',
+      descricao:
+        'Mochila preta com bolso lateral. Acho que deixei no laboratório de informática depois da aula de programação.',
       categoria: 'bolsas-mochilas',
-      local: 'Laboratório',
+      local: 'Laboratório de informática',
       dias: 6,
       cor: 'preto',
       autor: bruno,
@@ -505,18 +611,18 @@ export async function criarEstadoInicial(): Promise<Estado> {
         status_novo: 'devolvido',
         ator_id: secretaria,
         motivo: 'Devolução confirmada pela administração',
-        criado_em: criadoEm,
+        criado_em: new Date(Date.now() - (e.devolvidoHa ?? 1) * 86_400_000).toISOString(),
       })
       estado.devolucoes.push({
         id: novoId(),
         item_id: id,
         solicitacao_id: null,
         recebedor_id: null,
-        recebedor_nome: 'Carlos (demonstração)',
+        recebedor_nome: e.recebedor ?? 'Aluno(a)',
         entregue_por: secretaria,
-        data_devolucao: diasAtras(1),
-        observacoes: 'Registro de demonstração.',
-        confirmado_em: criadoEm,
+        data_devolucao: diasAtras(e.devolvidoHa ?? 1),
+        observacoes: 'Documento conferido na secretaria.',
+        confirmado_em: new Date(Date.now() - (e.devolvidoHa ?? 1) * 86_400_000).toISOString(),
       })
     }
   }
@@ -564,7 +670,7 @@ export async function criarEstadoInicial(): Promise<Estado> {
       usuario_id: secretaria,
       tipo: 'item_atualizado',
       titulo: 'Novo objeto aguardando moderação',
-      mensagem: '"Estojo rosa com canetas" foi registrado e aguarda análise.',
+      mensagem: '"Estojo de bolinhas coloridas" foi registrado e aguarda análise.',
       link: '/admin/moderacao',
       lida_em: null,
       criado_em: criadoEm,

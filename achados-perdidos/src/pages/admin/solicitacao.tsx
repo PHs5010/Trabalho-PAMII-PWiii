@@ -85,7 +85,7 @@ export function PaginaAdminSolicitacao() {
           <h1 className="text-4xl leading-tight">Pedido de {adm.solicitante.nome}</h1>
           <p className="text-sm text-muted-foreground">
             Objeto:{' '}
-            <Link to={`/admin/objetos/${s.item.id}`} className="text-primary underline underline-offset-4">
+            <Link to={`/admin/objetos/${s.item.id}`} className="text-marca underline underline-offset-4">
               {s.item.titulo}
             </Link>{' '}
             <SeloStatus status={s.item.status} /> · enviado em {formatarDataHora(s.criado_em)}

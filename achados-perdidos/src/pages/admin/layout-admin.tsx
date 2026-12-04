@@ -22,7 +22,7 @@ const ITENS: { para: string; rotulo: string; icone: typeof Gauge; contador?: (r:
 export function LayoutAdmin() {
   const { data: resumo } = useResumoAdmin()
   return (
-    <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-6 px-4 py-8 lg:grid-cols-[220px_minmax(0,1fr)]">
+    <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 px-4 py-8 lg:grid-cols-[220px_minmax(0,1fr)]">
       <nav
         aria-label="Administração"
         className="relative -mx-4 overflow-x-auto px-4 lg:mx-0 lg:overflow-visible lg:px-0"
@@ -41,7 +41,7 @@ export function LayoutAdmin() {
                   className={({ isActive }) =>
                     cn(
                       'flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent',
-                      isActive ? 'bg-accent text-primary' : 'text-muted-foreground',
+                      isActive ? 'bg-accent text-marca' : 'text-muted-foreground',
                     )
                   }
                 >

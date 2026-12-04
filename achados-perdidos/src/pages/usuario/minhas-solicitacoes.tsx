@@ -35,7 +35,7 @@ export function PaginaMinhasSolicitacoes() {
         <ul className="divide-y rounded-xl border bg-card">
           {consulta.data.map((s) => (
             <li key={s.id} className="relative flex items-center gap-4 p-4 hover:bg-accent/40">
-              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent text-primary">
+              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent text-marca">
                 <IconeCategoria nome={s.categoria_icone} className="size-5" />
               </span>
               <div className="min-w-0 flex-1">

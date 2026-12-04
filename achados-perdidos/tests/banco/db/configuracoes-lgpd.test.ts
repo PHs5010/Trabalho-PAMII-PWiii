@@ -17,6 +17,7 @@ const CONFIG = {
   p_contato_email: ' Secretaria@Escola.org ',
   p_contato_telefone: '(11) 3333-4444',
   p_horario_atendimento: 'Segunda a sexta, 7h às 17h',
+  p_endereco: ' Rua Exemplo, 100 - Centro ',
 }
 
 async function rpc(s: Sessao, funcao: string, args: Record<string, unknown>) {
@@ -52,11 +53,17 @@ describe('configurações', () => {
       // O contato é público: visitantes (anon) leem as colunas de contato.
       await s.comoVisitante()
       const [pub] = await s.consultar(
-        `select contato_email, contato_telefone, horario_atendimento from public.configuracoes where id = 1`,
+        `select contato_email, contato_telefone, horario_atendimento, endereco, nome_instituicao from public.configuracoes where id = 1`,
       )
       expect(pub.horario_atendimento).toBe('Segunda a sexta, 7h às 17h')
+      expect(pub.endereco).toBe('Rua Exemplo, 100 - Centro')
+      expect(pub.nome_instituicao).toBe('ETEC Exemplo')
       await s.como(admin)
-      expect(await s.consultar(`select acao from public.auditoria where acao = 'update_configuracoes'`)).toHaveLength(1)
+      expect(
+        await s.consultar(`select acao from public.auditoria where acao = 'update_configuracoes' and ator_id = $1`, [
+          admin,
+        ]),
+      ).toHaveLength(1)
       // Nova regra vale para cadastros futuros.
       const novo = await s.criarUsuario({ email: 'func@cps.sp.gov.br' })
       const [p] = await s.consultar(`select situacao from public.perfis where id = $1`, [novo])
@@ -79,6 +86,9 @@ describe('configurações', () => {
         'dados_invalidos',
       )
       expect((await falha(s, 'atualizar_configuracoes', { ...CONFIG, p_contato_telefone: 'ramal 2' })).hint).toBe(
+        'dados_invalidos',
+      )
+      expect((await falha(s, 'atualizar_configuracoes', { ...CONFIG, p_endereco: 'x'.repeat(201) })).hint).toBe(
         'dados_invalidos',
       )
     })

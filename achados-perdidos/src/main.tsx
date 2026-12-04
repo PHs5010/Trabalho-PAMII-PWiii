@@ -5,6 +5,10 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/global.css'
 import App from './app/app'
+import { aplicarTemaSalvo } from './lib/tema'
+
+// Aplica o modo claro/escuro escolhido antes de desenhar, para a página não piscar.
+aplicarTemaSalvo()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

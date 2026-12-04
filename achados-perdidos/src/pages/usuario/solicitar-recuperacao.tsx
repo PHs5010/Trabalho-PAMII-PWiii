@@ -85,7 +85,7 @@ export function PaginaSolicitarRecuperacao() {
         descricao={
           <>
             Objeto:{' '}
-            <Link to={`/objetos/${i.id}`} className="text-primary underline underline-offset-4">
+            <Link to={`/objetos/${i.id}`} className="text-marca underline underline-offset-4">
               {i.titulo}
             </Link>{' '}
             · encontrado em {i.local_nome}, {formatarData(i.data_ocorrencia)}

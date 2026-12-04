@@ -12,7 +12,7 @@ function AvisoConta({ titulo, texto, icone: Icone }: { titulo: string; texto: st
   const { sair } = useAuth()
   return (
     <div className="mx-auto flex max-w-lg flex-col items-center gap-4 px-4 py-20 text-center">
-      <Icone className="size-12 text-primary" aria-hidden="true" />
+      <Icone className="size-12 text-marca" aria-hidden="true" />
       <h1 className="text-3xl">{titulo}</h1>
       <p className="text-muted-foreground">{texto}</p>
       <Button variant="outline" onClick={sair}>

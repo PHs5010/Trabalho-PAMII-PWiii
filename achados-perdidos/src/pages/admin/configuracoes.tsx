@@ -94,6 +94,7 @@ function FormularioConfiguracoes() {
       p_contato_email: v.contato_email.toLowerCase(),
       p_contato_telefone: v.contato_telefone,
       p_horario_atendimento: v.horario_atendimento,
+      p_endereco: v.endereco,
     })
   }, 'Configurações salvas.')
   const retencao = useAcaoAdmin(() => chamarRpc('aplicar_retencao'), 'Política de retenção aplicada.')
@@ -176,6 +177,16 @@ function FormularioConfiguracoes() {
               descricao="Ex.: Segunda a sexta, das 7h às 17h."
             >
               {(p) => <Input {...p} {...register('horario_atendimento')} />}
+            </Campo>
+          </div>
+          <div className="sm:col-span-2">
+            <Campo
+              id="cfg-endereco"
+              rotulo="Endereço da escola"
+              erro={e.endereco?.message}
+              descricao="Aparece no rodapé, com um link para abrir no mapa."
+            >
+              {(p) => <Input {...p} autoComplete="street-address" {...register('endereco')} />}
             </Campo>
           </div>
         </CardContent>
@@ -500,7 +511,7 @@ function ListaCadastros() {
             <ul className="divide-y">
               {categorias.data?.map((c) => (
                 <li key={c.id} className="flex items-center gap-3 py-2">
-                  <IconeCategoria nome={c.icone} className="size-4 text-primary" />
+                  <IconeCategoria nome={c.icone} className="size-4 text-marca" />
                   <span className="flex-1 text-sm">
                     {c.nome}{' '}
                     {c.campos_extras.length > 0 && (

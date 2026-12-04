@@ -8,7 +8,7 @@ import { EstadoErro } from '@/components/common/estados'
 export function PaginaNaoEncontrada() {
   return (
     <div className="mx-auto flex max-w-xl flex-col items-center gap-4 px-4 py-20 text-center">
-      <p className="text-sm font-semibold text-primary">Erro 404</p>
+      <p className="text-sm font-semibold text-marca">Erro 404</p>
       <h1 className="text-5xl">Página não encontrada</h1>
       <p className="text-muted-foreground">O endereço pode ter sido digitado errado ou a página não existe mais.</p>
       <Button asChild>

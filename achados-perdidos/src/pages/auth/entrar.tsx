@@ -42,7 +42,7 @@ export function PaginaEntrar() {
       rodape={
         <>
           Ainda não tem conta?{' '}
-          <Link to="/cadastro" className="font-medium text-primary underline-offset-4 hover:underline">
+          <Link to="/cadastro" className="font-medium text-marca underline-offset-4 hover:underline">
             Cadastre-se
           </Link>
         </>
@@ -62,7 +62,7 @@ export function PaginaEntrar() {
           {(p) => <InputSenha {...p} autoComplete="current-password" {...register('senha')} />}
         </Campo>
         <div className="-mt-2 text-right text-sm">
-          <Link to="/recuperar-senha" className="text-primary underline-offset-4 hover:underline">
+          <Link to="/recuperar-senha" className="text-marca underline-offset-4 hover:underline">
             Esqueci minha senha
           </Link>
         </div>

@@ -57,7 +57,7 @@ export function PaginaCadastro() {
     return (
       <MolduraAuth titulo="Confirme seu e-mail">
         <div className="flex flex-col items-center gap-4 text-center">
-          <MailCheck className="size-12 text-primary" aria-hidden="true" />
+          <MailCheck className="size-12 text-marca" aria-hidden="true" />
           <p role="status">
             Se o endereço <strong>{emailEnviado}</strong> puder ser cadastrado, você receberá um link de confirmação.
             Abra o e-mail e clique no link para ativar sua conta.
@@ -86,7 +86,7 @@ export function PaginaCadastro() {
       rodape={
         <>
           Já tem conta?{' '}
-          <Link to="/entrar" className="font-medium text-primary underline-offset-4 hover:underline">
+          <Link to="/entrar" className="font-medium text-marca underline-offset-4 hover:underline">
             Entrar
           </Link>
         </>
@@ -142,11 +142,11 @@ export function PaginaCadastro() {
             />
             <Label htmlFor="aceite" className="block leading-snug font-normal">
               Li e concordo com os{' '}
-              <Link to="/termos" target="_blank" className="text-primary underline underline-offset-4">
+              <Link to="/termos" target="_blank" className="text-marca underline underline-offset-4">
                 termos de uso
               </Link>{' '}
               e a{' '}
-              <Link to="/privacidade" target="_blank" className="text-primary underline underline-offset-4">
+              <Link to="/privacidade" target="_blank" className="text-marca underline underline-offset-4">
                 política de privacidade
               </Link>
               .

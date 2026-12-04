@@ -51,6 +51,7 @@ export const CONFIGURACOES = {
   contato_email: 'secretaria@escola.invalid',
   contato_telefone: '(11) 0000-0000',
   horario_atendimento: 'Segunda a sexta, das 7h às 17h',
+  endereco: '',
   atualizado_em: '',
 }
 

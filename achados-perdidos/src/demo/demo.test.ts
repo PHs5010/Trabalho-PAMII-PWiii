@@ -24,7 +24,7 @@ beforeEach(() => {
 describe('modo demonstração: dados de exemplo e login', () => {
   it('cria os exemplos na primeira visita e entra com as contas de demonstração', async () => {
     const { data } = await rpc<{ total_registros: number }>('estatisticas_publicas')
-    expect(data.total_registros).toBe(7)
+    expect(data.total_registros).toBe(13)
     const errado = await cliente.auth.signInWithPassword({ email: 'ana@demo.invalid', password: 'errada123' })
     expect(errado.error).toMatchObject({ code: 'invalid_credentials' })
     await entrar('ana@demo.invalid')
@@ -69,7 +69,7 @@ describe('modo demonstração: dados de exemplo e login', () => {
 describe('modo demonstração: regras de permissão', () => {
   it('visitante vê só objetos públicos, sem autor e sem marca de objetos encontrados', async () => {
     const { data } = await rpc<Record<string, unknown>[]>('buscar_itens', { p_por_pagina: 48 })
-    expect(data).toHaveLength(6)
+    expect(data).toHaveLength(9)
     expect(data.every((i) => !('criado_por' in i))).toBe(true)
     expect(data.map((i) => i.titulo)).not.toContain('Estojo de bolinhas coloridas') // em moderação
     const garrafa = data.find((i) => i.tipo === 'encontrado' && i.titulo === 'Garrafa térmica azul')!

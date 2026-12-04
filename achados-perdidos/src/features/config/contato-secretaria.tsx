@@ -1,9 +1,9 @@
 /**
- * Canais oficiais da secretaria (local, horário, telefone e e-mail), lidos das configurações.
+ * Canais oficiais da secretaria (local, horário, telefone, e-mail e endereço), lidos das configurações.
  * Todo contato sobre objetos passa pela secretaria: não existe contato direto entre usuários.
  */
 import type { ReactNode } from 'react'
-import { Clock, Mail, MapPin, Phone } from 'lucide-react'
+import { Clock, DoorOpen, ExternalLink, Mail, MapPin, Phone } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useConfiguracoes } from './use-configuracoes'
 
@@ -28,9 +28,13 @@ export function ContatoSecretaria({ className }: { className?: string }) {
   // Bancos ainda sem a migração de contato não trazem estas colunas: trata como vazias.
   const telefone = config.contato_telefone ?? ''
   const telefoneDiscavel = telefone.replace(/[^0-9+]/g, '')
+  const endereco = config.endereco ?? ''
+  const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    [config.nome_instituicao, endereco].filter(Boolean).join(', '),
+  )}`
   return (
     <ul className={cn('grid gap-2.5 text-sm', className)}>
-      <Linha icone={<MapPin className="size-4" />} rotulo="Local de atendimento">
+      <Linha icone={<DoorOpen className="size-4" />} rotulo="Local de atendimento">
         {config.local_retirada}
       </Linha>
       {config.horario_atendimento && (
@@ -49,6 +53,20 @@ export function ContatoSecretaria({ className }: { className?: string }) {
         <Linha icone={<Mail className="size-4" />} rotulo="E-mail">
           <a href={`mailto:${config.contato_email}`} className="underline-offset-4 hover:underline">
             {config.contato_email}
+          </a>
+        </Linha>
+      )}
+      {endereco && (
+        <Linha icone={<MapPin className="size-4" />} rotulo="Endereço">
+          {endereco}{' '}
+          <a
+            href={mapa}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-medium whitespace-nowrap text-marca underline-offset-4 hover:underline"
+          >
+            Ver no mapa <ExternalLink className="size-3.5" aria-hidden="true" />
+            <span className="sr-only"> (abre em nova aba)</span>
           </a>
         </Linha>
       )}

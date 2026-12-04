@@ -18,6 +18,7 @@ import { Separator } from '@/components/ui/separator'
 import { useAuth } from '@/features/auth/contexto'
 import { SinoNotificacoes } from '@/features/notificacoes/sino'
 import { cn } from '@/lib/utils'
+import { BotaoTema } from './botao-tema'
 import { Logo } from './logo'
 import { LINKS_PRINCIPAIS, LINKS_USUARIO } from './navegacao'
 
@@ -25,7 +26,7 @@ function classeLink({ isActive }: { isActive: boolean }) {
   return cn(
     'rounded-md px-3 py-2 text-sm transition-colors hover:text-foreground',
     isActive
-      ? 'font-medium text-foreground underline decoration-verde decoration-2 underline-offset-[10px]'
+      ? 'font-medium text-foreground underline decoration-marca decoration-2 underline-offset-[10px]'
       : 'text-muted-foreground',
   )
 }
@@ -45,6 +46,7 @@ export function Cabecalho() {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+      <div className="gradiente-marca h-[3px]" aria-hidden="true" />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
         <Logo />
         <nav aria-label="Navegação principal" className="hidden items-center gap-1 md:flex">
@@ -56,6 +58,7 @@ export function Cabecalho() {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
+          <BotaoTema />
           {sessao ? (
             <>
               <Button asChild size="sm">
@@ -101,6 +104,7 @@ export function Cabecalho() {
         </div>
 
         <div className="flex items-center gap-1 md:hidden">
+          <BotaoTema />
           {sessao && <SinoNotificacoes />}
           <Sheet>
             <SheetTrigger asChild>

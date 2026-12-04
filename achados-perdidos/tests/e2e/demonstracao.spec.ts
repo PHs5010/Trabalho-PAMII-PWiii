@@ -114,7 +114,8 @@ test('modo demonstração: registro com foto, pedido, aprovação e devolução 
   await page.goto('/notificacoes')
   await expect(page.getByText('Devolução confirmada')).toBeVisible()
   await page.goto('/objetos?q=calculadora')
-  await expect(page.getByRole('heading', { name: 'Nenhum objeto encontrado' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Calculadora financeira HP 12C' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Calculadora científica cinza' })).toHaveCount(0)
 
   // Os dados ficam no navegador: depois de recarregar, o pedido continua lá.
   await page.goto('/minhas-solicitacoes')

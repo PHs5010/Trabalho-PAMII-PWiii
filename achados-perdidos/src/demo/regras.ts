@@ -1663,6 +1663,8 @@ export class RegrasDemo {
     const contatoTelefone = String(a.p_contato_telefone ?? '').trim()
     if (!/^[0-9()+ .-]*$/.test(contatoTelefone))
       erro('dados_invalidos', 'O telefone deve ter apenas números, espaços, parênteses, + e -.')
+    const endereco = String(a.p_endereco ?? '').trim()
+    if (endereco.length > 200) erro('dados_invalidos', 'O endereço deve ter no máximo 200 caracteres.')
     const antes = { ...this.estado.configuracoes }
     Object.assign(this.estado.configuracoes, {
       nome_instituicao: String(a.p_nome_instituicao ?? '').trim(),
@@ -1684,6 +1686,7 @@ export class RegrasDemo {
       contato_email: contatoEmail,
       contato_telefone: contatoTelefone,
       horario_atendimento: String(a.p_horario_atendimento ?? '').trim(),
+      endereco,
       atualizado_em: agora(),
     })
     this.auditar('update_configuracoes', 'configuracoes', '1', { antes, depois: { ...this.estado.configuracoes } })
