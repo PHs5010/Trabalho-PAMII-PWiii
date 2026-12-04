@@ -65,6 +65,7 @@ export function perfilFalso(dados: Partial<Perfil> = {}): Perfil {
     papel: 'usuario',
     situacao: 'ativo',
     anonimizado_em: null,
+    avisos_email: true,
     criado_em: '',
     atualizado_em: '',
     ...dados,

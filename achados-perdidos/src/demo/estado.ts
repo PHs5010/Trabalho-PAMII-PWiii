@@ -27,6 +27,40 @@ import { caminhoFotoExemplo, type ChaveFoto } from './fotos'
 
 export type UsuarioDemo = { id: string; email: string; senhaHash: string }
 
+/** Tabelas das conversas entre alunos (migração 1300). */
+export type ConversaRegistro = {
+  id: string
+  item_id: string
+  solicitacao_id: string | null
+  autor_item_id: string
+  interessado_id: string
+  status: 'aberta' | 'encerrada' | 'bloqueada'
+  motivo_status: string | null
+  lida_autor_em: string | null
+  lida_interessado_em: string | null
+  criado_em: string
+  atualizado_em: string
+}
+export type ConversaMensagemRegistro = {
+  id: string
+  conversa_id: string
+  autor_id: string | null
+  texto: string
+  oculta: boolean
+  motivo_ocultacao: string | null
+  criado_em: string
+}
+export type ConversaDenunciaRegistro = {
+  id: string
+  mensagem_id: string
+  denunciante_id: string | null
+  motivo: string
+  status: 'aberta' | 'procedente' | 'improcedente'
+  moderado_por: string | null
+  criado_em: string
+  moderado_em: string | null
+}
+
 export type Estado = {
   versao: number
   usuarios: UsuarioDemo[]
@@ -44,11 +78,14 @@ export type Estado = {
   notificacoes: Notificacao[]
   denuncias: Denuncia[]
   auditoria: RegistroAuditoria[]
+  conversas: ConversaRegistro[]
+  conversaMensagens: ConversaMensagemRegistro[]
+  conversaDenuncias: ConversaDenunciaRegistro[]
   sequencia: number
 }
 
 /** Mude ao alterar a forma do estado: dados salvos de versões antigas são recriados. */
-export const VERSAO = 4
+export const VERSAO = 5
 const CHAVE_ESTADO = 'achados-perdidos-demo:estado'
 const CHAVE_ARQUIVOS = 'achados-perdidos-demo:arquivos'
 const CHAVE_SESSAO = 'achados-perdidos-demo:sessao'
@@ -306,6 +343,9 @@ export async function criarEstadoInicial(): Promise<Estado> {
     notificacoes: [],
     denuncias: [],
     auditoria: [],
+    conversas: [],
+    conversaMensagens: [],
+    conversaDenuncias: [],
     sequencia: 1,
   }
 
@@ -323,6 +363,7 @@ export async function criarEstadoInicial(): Promise<Estado> {
       papel: u.papel,
       situacao: 'ativo',
       anonimizado_em: null,
+      avisos_email: true,
       criado_em: criadoEm,
       atualizado_em: criadoEm,
     })
@@ -490,7 +531,7 @@ export async function criarEstadoInicial(): Promise<Estado> {
       marca: 'SanDisk',
       autor: secretaria,
       status: 'devolvido',
-      oculto: 'Tem uma pasta chamada TCC com os arquivos do grupo.',
+      oculto: 'Tem uma pasta chamada Trabalho com os arquivos do grupo.',
       foto: 'pendrive',
       devolvidoHa: 42,
       recebedor: 'Larissa Martins',
@@ -686,5 +727,42 @@ export async function criarEstadoInicial(): Promise<Estado> {
       criado_em: criadoEm,
     },
   )
+
+  // Ana viu o boné que o Bruno perdeu e escreveu pela conversa protegida.
+  const bone = estado.itens.find((i) => i.titulo.startsWith('Boné'))!
+  const conversa: ConversaRegistro = {
+    id: novoId(),
+    item_id: bone.id,
+    solicitacao_id: null,
+    autor_item_id: bruno,
+    interessado_id: ana,
+    status: 'aberta',
+    motivo_status: null,
+    lida_autor_em: null,
+    lida_interessado_em: criadoEm,
+    criado_em: criadoEm,
+    atualizado_em: criadoEm,
+  }
+  estado.conversas.push(conversa)
+  estado.conversaMensagens.push({
+    id: novoId(),
+    conversa_id: conversa.id,
+    autor_id: ana,
+    texto:
+      'Oi, Bruno! Vi um boné xadrez azul e vermelho no auditório depois da palestra. Era o seu? Se quiser, aviso a secretaria para guardar.',
+    oculta: false,
+    motivo_ocultacao: null,
+    criado_em: criadoEm,
+  })
+  estado.notificacoes.push({
+    id: novoId(),
+    usuario_id: bruno,
+    tipo: 'nova_mensagem',
+    titulo: 'Nova mensagem',
+    mensagem: `Ana enviou uma mensagem sobre "${bone.titulo}".`,
+    link: `/conversas/${conversa.id}`,
+    lida_em: null,
+    criado_em: criadoEm,
+  })
   return estado
 }

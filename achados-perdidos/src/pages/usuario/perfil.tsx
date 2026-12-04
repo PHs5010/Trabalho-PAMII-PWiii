@@ -12,10 +12,12 @@ import { CabecalhoPagina } from '@/components/common/cabecalho-pagina'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Campo } from '@/components/ui/campo'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { InputSenha } from '@/components/ui/input-senha'
+import { Label } from '@/components/ui/label'
 import { SelectNativo } from '@/components/ui/select-nativo'
 import { useAuth } from '@/features/auth/contexto'
 import { esquemaNovaSenha, esquemaPerfil, type DadosNovaSenha, type DadosPerfil } from '@/features/auth/esquemas'
@@ -72,6 +74,45 @@ function FormularioDados({ perfil }: { perfil: Perfil }) {
         {salvar.isPending ? 'Salvando…' : 'Salvar dados'}
       </Button>
     </form>
+  )
+}
+
+/** Liga ou desliga os avisos por e-mail (salva na hora). */
+function AvisosEmail({ perfil }: { perfil: Perfil }) {
+  const { recarregarPerfil } = useAuth()
+  const salvar = useMutation({
+    mutationFn: async (ligado: boolean) => {
+      const { error } = await obterSupabase().from('perfis').update({ avisos_email: ligado }).eq('id', perfil.id)
+      if (error) throw error
+      return ligado
+    },
+    onSuccess: async (ligado) => {
+      await recarregarPerfil()
+      toast.success(ligado ? 'Você vai receber os avisos por e-mail.' : 'Avisos por e-mail desligados.')
+    },
+    onError: (e) => toast.error(mensagemErro(e)),
+  })
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Avisos por e-mail</CardTitle>
+        <CardDescription>
+          Pedido aprovado, informações pedidas pela secretaria, nova mensagem numa conversa e objeto parecido com o seu.
+          Os avisos continuam aparecendo no sino do site.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex items-center gap-3">
+        <Checkbox
+          id="avisos-email"
+          checked={perfil.avisos_email}
+          disabled={salvar.isPending}
+          onCheckedChange={(v) => salvar.mutate(v === true)}
+        />
+        <Label htmlFor="avisos-email" className="font-normal">
+          Receber avisos importantes no meu e-mail
+        </Label>
+      </CardContent>
+    </Card>
   )
 }
 
@@ -213,6 +254,7 @@ export function PaginaPerfil() {
           <FormularioDados perfil={perfil} />
         </CardContent>
       </Card>
+      <AvisosEmail perfil={perfil} />
       <Card>
         <CardHeader>
           <CardTitle>Senha</CardTitle>

@@ -50,7 +50,7 @@ describe('revisão de segurança automatizada', () => {
         'locais.UPDATE': ['ativo', 'descricao', 'nome'],
         // Própria linha (RLS):
         'notificacoes.UPDATE': ['lida_em'],
-        'perfis.UPDATE': ['nome', 'turma', 'vinculo'],
+        'perfis.UPDATE': ['avisos_email', 'nome', 'turma', 'vinculo'],
       })
       const exclusao = await s.consultar(
         `select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace

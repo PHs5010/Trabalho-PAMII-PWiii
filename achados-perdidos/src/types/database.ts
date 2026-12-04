@@ -29,6 +29,77 @@ export type TipoNotificacao =
   | 'correspondencia'
   | 'denuncia_recebida'
   | 'aviso_admin'
+  | 'nova_mensagem'
+
+/** Situação de uma conversa entre alunos (encerra sozinha quando o objeto sai do ar). */
+export type SituacaoConversa = 'aberta' | 'encerrada' | 'bloqueada'
+
+export type ConversaResumo = {
+  id: string
+  item_id: string
+  item_titulo: string
+  item_tipo: TipoItem
+  categoria_icone: string
+  meu_papel: 'autor' | 'interessado'
+  outro_nome: string
+  situacao: SituacaoConversa
+  ultima_mensagem: string | null
+  ultima_em: string
+  nao_lidas: number
+}
+
+export type MensagemConversa = {
+  id: string
+  lado: 'autor' | 'interessado' | 'removido'
+  minha: boolean
+  /** null quando a secretaria ocultou a mensagem (só a administração vê o texto). */
+  texto: string | null
+  oculta: boolean
+  criado_em: string
+  denunciei: boolean
+}
+
+export type DenunciaConversa = {
+  id: string
+  mensagem_id: string
+  motivo: string
+  status: 'aberta' | 'procedente' | 'improcedente'
+  criado_em: string
+  denunciante: string
+}
+
+type ParticipanteAdmin = { id: string; nome: string; email: string | null; turma: string | null }
+
+export type ConversaDetalhe = {
+  id: string
+  meu_papel: 'autor' | 'interessado' | 'admin'
+  situacao: SituacaoConversa
+  motivo_status: string | null
+  criado_em: string
+  item: { id: string; titulo: string; tipo: TipoItem; status: StatusItem; categoria_icone: string }
+  autor_nome: string
+  interessado_nome: string
+  mensagens: MensagemConversa[]
+  administracao: {
+    autor: ParticipanteAdmin
+    interessado: ParticipanteAdmin
+    status_registrado: SituacaoConversa
+    denuncias: DenunciaConversa[]
+  } | null
+}
+
+export type ConversaAdmin = {
+  id: string
+  item_id: string
+  item_titulo: string
+  autor_nome: string
+  interessado_nome: string
+  situacao: SituacaoConversa
+  total_mensagens: number
+  denuncias_abertas: number
+  atualizado_em: string
+  total: number
+}
 
 export type CampoExtra = { chave: string; rotulo: string; max: number }
 
@@ -41,6 +112,8 @@ export type Perfil = {
   papel: PapelUsuario
   situacao: SituacaoConta
   anonimizado_em: string | null
+  /** Receber por e-mail os avisos importantes (pedido aprovado, nova mensagem…). */
+  avisos_email: boolean
   criado_em: string
   atualizado_em: string
 }
@@ -466,7 +539,7 @@ export type Database = {
       perfis: {
         Row: Perfil
         Insert: Nunca
-        Update: Partial<Pick<Perfil, 'nome' | 'vinculo' | 'turma'>>
+        Update: Partial<Pick<Perfil, 'nome' | 'vinculo' | 'turma' | 'avisos_email'>>
         Relationships: []
       }
       categorias: {
@@ -608,6 +681,22 @@ export type Database = {
       aplicar_retencao: { Args: Nunca; Returns: number }
       exportar_meus_dados: { Args: Nunca; Returns: Record<string, unknown> }
       excluir_minha_conta: { Args: { p_confirmacao: string }; Returns: undefined }
+      iniciar_conversa: { Args: { p_item: string; p_texto: string }; Returns: string }
+      enviar_mensagem_conversa: { Args: { p_id: string; p_texto: string }; Returns: string }
+      marcar_conversa_lida: { Args: { p_id: string }; Returns: undefined }
+      encerrar_conversa: { Args: { p_id: string }; Returns: undefined }
+      denunciar_mensagem: { Args: { p_mensagem: string; p_motivo: string }; Returns: string }
+      minhas_conversas: { Args: Nunca; Returns: ConversaResumo[] }
+      minha_conversa_do_item: { Args: { p_item: string }; Returns: string | null }
+      conversa_disponivel: { Args: { p_item: string }; Returns: boolean }
+      obter_conversa: { Args: { p_id: string }; Returns: ConversaDetalhe | null }
+      listar_conversas_admin: {
+        Args: { p_somente_denunciadas?: boolean; p_pagina?: number; p_por_pagina?: number }
+        Returns: ConversaAdmin[]
+      }
+      ocultar_mensagem: { Args: { p_mensagem: string; p_motivo: string }; Returns: undefined }
+      dispensar_denuncias_conversa: { Args: { p_id: string }; Returns: number }
+      bloquear_conversa: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
       relatorio_itens_admin: {
         Args: { p_inicio: string; p_fim: string; p_categoria?: number | null }
         Returns: LinhaRelatorio[]

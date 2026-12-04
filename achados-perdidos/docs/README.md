@@ -10,7 +10,7 @@
 ## Técnico (para quem mantém o sistema)
 
 - [Arquitetura](tecnico/arquitetura.md): como as partes se encaixam, estrutura de pastas e design system.
-- [Modo demonstração](tecnico/modo-demonstracao.md): uso sem Supabase e roteiro para a banca.
+- [Modo demonstração](tecnico/modo-demonstracao.md): uso sem Supabase e roteiro para a apresentação.
 - [Implantação](tecnico/implantacao.md): Supabase + Vercel/Netlify, passo a passo.
 - [Limitações conhecidas](tecnico/limitacoes.md)
 

@@ -16,6 +16,7 @@ import { Campo } from '@/components/ui/campo'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
 import { useConfiguracoes } from '@/features/config/use-configuracoes'
+import { IniciarConversa } from '@/features/conversas/iniciar-conversa'
 import { useHistorico, useSolicitacao } from '@/features/solicitacoes/consultas'
 import { esquemaMensagem, type DadosMensagem } from '@/features/solicitacoes/esquemas'
 import { Mensagens } from '@/features/solicitacoes/mensagens'
@@ -171,14 +172,24 @@ export function PaginaMinhaSolicitacao() {
             </CardContent>
           </Card>
         </div>
-        <Card>
-          <CardHeader>
-            <CardTitle>Andamento</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {historico.data ? <LinhaDoTempo entidade="solicitacao" eventos={historico.data} /> : <Carregando />}
-          </CardContent>
-        </Card>
+        <div className="space-y-6">
+          {s.status === 'aprovada' && (
+            <IniciarConversa
+              itemId={s.item.id}
+              titulo="Falar com quem encontrou"
+              descricao="Quem encontrou seu objeto também é aluno. Você pode agradecer ou tirar dúvidas por aqui; a retirada continua sendo na secretaria."
+              placeholder="Ex.: Muito obrigada por entregar na secretaria!"
+            />
+          )}
+          <Card>
+            <CardHeader>
+              <CardTitle>Andamento</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {historico.data ? <LinhaDoTempo entidade="solicitacao" eventos={historico.data} /> : <Carregando />}
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   )

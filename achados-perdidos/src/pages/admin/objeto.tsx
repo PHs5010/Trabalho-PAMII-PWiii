@@ -4,7 +4,7 @@
  */
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Archive, ArchiveRestore, ArrowLeft, ExternalLink, Lock, Trash2 } from 'lucide-react'
+import { Archive, ArchiveRestore, ArrowLeft, ExternalLink, Lock, QrCode, Trash2 } from 'lucide-react'
 import { ConfirmarAcao } from '@/components/common/confirmar-acao'
 import { DialogoMotivo } from '@/components/common/dialogo-motivo'
 import { Carregando, EstadoErro } from '@/components/common/estados'
@@ -93,7 +93,14 @@ export function PaginaAdminObjeto() {
         <div className="flex flex-wrap gap-2">
           {i.status === 'em_moderacao' && <AcoesModeracao itemId={i.id} titulo={i.titulo} />}
           {i.tipo === 'encontrado' && i.status === 'publicado' && (
-            <DialogoDevolucao itemId={i.id} dataMinima={i.data_ocorrencia} />
+            <>
+              <Button asChild variant="outline">
+                <Link to={`/admin/impressao?item=${i.id}`}>
+                  <QrCode /> Etiqueta
+                </Link>
+              </Button>
+              <DialogoDevolucao itemId={i.id} dataMinima={i.data_ocorrencia} />
+            </>
           )}
           {i.status === 'publicado' && (
             <ConfirmarAcao

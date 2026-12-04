@@ -2,7 +2,7 @@
 
 Quando o site **não** está ligado a um projeto Supabase (sem o arquivo `.env.local`), ele entra
 automaticamente no **modo demonstração**: tudo funciona dentro do próprio navegador, sem servidor,
-sem conta e sem internet. É o modo indicado para apresentar o TCC.
+sem conta e sem internet. É o modo indicado para apresentar o projeto.
 
 ## Como abrir
 
@@ -39,7 +39,7 @@ Na página **Entrar** há botões “Entrar como…”. Senha de todas: `Demo123
 Também dá para criar uma conta nova com um e-mail `@aluno.cps.sp.gov.br` (na demonstração não há
 envio de e-mail; a conta é confirmada na hora).
 
-## Roteiro sugerido para a banca (≈ 5 minutos)
+## Roteiro sugerido para a apresentação (≈ 5 minutos)
 
 1. **Visitante**: página inicial → busque `garrafa termca` (com erro de digitação) → abra o objeto e
    mostre que a marca e os detalhes de identificação não aparecem.

@@ -1,6 +1,6 @@
 /**
  * Administração › Indicadores: números do período, taxa de recuperação (fórmula na tela),
- * gráficos e exportação CSV sem dados pessoais.
+ * gráficos, exportação CSV e relatório mensal em PDF, sem dados pessoais.
  */
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { SelectNativo } from '@/components/ui/select-nativo'
+import { BotaoRelatorioMensal } from '@/features/impressao/relatorio-mensal'
 import { useCategorias } from '@/features/itens/consultas'
 import { baixarArquivo, gerarCsv } from '@/lib/csv'
 import { mensagemErro } from '@/lib/erros'
@@ -174,9 +175,12 @@ export function PaginaAdminIndicadores() {
             ))}
           </SelectNativo>
         </div>
-        <Button variant="outline" className="ml-auto" onClick={() => exportar.mutate()} disabled={exportar.isPending}>
+        <Button variant="outline" onClick={() => exportar.mutate()} disabled={exportar.isPending}>
           <Download /> {exportar.isPending ? 'Gerando…' : 'Exportar CSV'}
         </Button>
+        <div className="sm:ml-auto">
+          <BotaoRelatorioMensal />
+        </div>
         {erroPeriodo && (
           <p role="alert" className="w-full text-sm font-medium text-destructive">
             {erroPeriodo}

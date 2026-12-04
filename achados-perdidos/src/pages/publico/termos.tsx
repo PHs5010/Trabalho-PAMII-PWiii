@@ -1,5 +1,5 @@
 /**
- * Termos de uso: regras de convivência na plataforma e o papel da secretaria. Os valores
+ * Termos de uso: regras de convivência na plataforma, as conversas protegidas e o papel da secretaria. Os valores
  * (local, horário, prazos e limites) vêm das configurações definidas pela administração.
  */
 import type { ReactNode } from 'react'
@@ -38,24 +38,36 @@ export function PaginaTermos() {
           <Secao numero={1} titulo="Para que serve a plataforma">
             <p>
               Organizar o registro, a busca e a devolução de objetos perdidos e encontrados na escola. Ela não é rede
-              social, classificado nem canal de conversa entre alunos.
+              social nem classificado: as conversas entre alunos servem só para devolver objetos.
             </p>
           </Secao>
 
-          <Secao numero={2} titulo="A secretaria é o único ponto de contato">
+          <Secao numero={2} titulo="Conversas protegidas e o papel da secretaria">
             <ul>
               <li>
-                <strong>Não existe contato direto entre quem perdeu e quem encontrou.</strong> A plataforma não mostra o
-                autor de um anúncio e não tem chat entre alunos. Isso protege contra golpes, exposição de dados e
-                cobranças indevidas.
+                <strong>Quem perdeu e quem encontrou podem conversar pela plataforma</strong>, sem trocar contatos
+                pessoais. A conversa fica presa a um objeto: num anúncio de objeto perdido, qualquer aluno pode escrever
+                para quem perdeu; num objeto encontrado por outro aluno, a conversa abre depois que a secretaria aprova
+                o pedido.
               </li>
               <li>
-                Todas as entregas, retiradas e dúvidas são tratadas pela <strong>{local}</strong>, pelos canais oficiais
-                ao lado.
+                Cada participante vê apenas o <strong>primeiro nome</strong> do outro. A plataforma não mostra e-mail,
+                telefone, sobrenome nem turma, e{' '}
+                <strong>bloqueia mensagens com telefone, e-mail, links ou redes sociais</strong>.
               </li>
               <li>
-                Não coloque telefone, redes sociais ou outros contatos pessoais nos anúncios. Registros com esses dados
-                são recusados na moderação.
+                A <strong>secretaria pode ler todas as conversas</strong>, remover mensagens e bloquear conversas. Toda
+                mensagem pode ser denunciada pelo botão “Denunciar”, e quem denuncia não é identificado para o outro
+                lado.
+              </li>
+              <li>
+                <strong>A entrega continua sendo feita na {local}.</strong> Não combine encontros fora da escola, não
+                peça nem ofereça dinheiro ou recompensa e não tente conseguir o contato pessoal de ninguém.
+              </li>
+              <li>
+                Dúvidas, entregas e retiradas são tratadas pela {local}, pelos canais oficiais ao lado. Não coloque
+                telefone, redes sociais ou outros contatos pessoais nos anúncios: registros com esses dados são
+                recusados na moderação.
               </li>
             </ul>
           </Secao>
@@ -112,6 +124,10 @@ export function PaginaTermos() {
               <li>Pedir um objeto que não é seu. Pedidos falsos são tratados como fraude pela direção da escola.</li>
               <li>Publicar fotos de pessoas, documentos ou qualquer dado pessoal.</li>
               <li>Usar linguagem ofensiva, fazer brincadeiras ou registrar objetos inexistentes.</li>
+              <li>
+                Usar as conversas para assédio, cobrança, pedido de contato pessoal ou qualquer assunto que não seja a
+                devolução do objeto.
+              </li>
             </ul>
             <p>
               Anúncios podem ser denunciados por qualquer usuário. A administração pode recusar ou arquivar registros e

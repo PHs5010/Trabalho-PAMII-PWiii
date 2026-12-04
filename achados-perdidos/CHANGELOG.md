@@ -2,6 +2,33 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.10.0] — 2026-12-04
+
+Conversa entre alunos, aplicativo no celular, QR Code, relatório em PDF e avisos por e-mail.
+
+### Adicionado
+
+- **Conversas protegidas entre alunos** (migração `1300`): quem perdeu e quem encontrou conversam pela
+  plataforma. Num anúncio de objeto perdido, qualquer aluno usa "Acho que encontrei"; num objeto encontrado por
+  outro aluno, a conversa abre depois que a secretaria aprova o pedido. Cada lado vê só o primeiro nome do outro;
+  o servidor recusa telefone, e-mail, links e redes sociais (o navegador avisa antes, com a mesma regra em
+  `src/lib/contato.ts`); toda mensagem pode ser denunciada; a secretaria lê todas as conversas, oculta mensagens
+  e bloqueia conversas (Administração → Conversas), tudo auditado. Limite anti-spam, aviso no sino, contador de
+  não lidas, exclusão de conta apaga o texto das mensagens e a exportação LGPD inclui as mensagens enviadas.
+- **Aplicativo instalável (PWA)**: manifesto, ícones novos, service worker que abre as telas sem internet
+  (dados nunca ficam em cache) e botão "Instalar aplicativo" no rodapé.
+- **Cartaz e etiquetas com QR Code** (Administração → Cartaz e etiquetas): cartaz A4 para os corredores e
+  etiquetas para colar nos objetos guardados, com código curto; atalho "Etiqueta" na página do objeto.
+- **Relatório mensal em PDF** para a direção, na página de Indicadores, sem dados pessoais.
+- **Avisos por e-mail prontos no código** (migração `1400` e Edge Function `supabase/functions/enviar-avisos`):
+  funcionam quando o site for publicado (passo a passo em `docs/tecnico/implantacao.md`). Cada pessoa pode
+  desligar em Meu perfil.
+
+### Alterado
+
+- Termos de uso, perguntas frequentes e política de privacidade explicam as conversas protegidas.
+- Ícone do site e e-mails de confirmação/nova senha na paleta índigo.
+
 ## [1.9.0] — 2026-12-03
 
 Com a cara da Etec Prof. Camargo Aranha.
@@ -29,7 +56,7 @@ Com a cara da Etec Prof. Camargo Aranha.
 
 ## [1.8.0] — 2026-12-03
 
-Pronto para uso real, depois do TCC.
+Pronto para uso real na escola.
 
 ### Adicionado
 
@@ -43,7 +70,7 @@ Pronto para uso real, depois do TCC.
 
 ### Alterado
 
-- Rodapé com texto de site institucional; o crédito do TCC fica na linha final.
+- Rodapé com texto de site institucional; o crédito do projeto fica na linha final.
 - Área de administração alinhada à largura do resto do site.
 - Passo a passo de implantação com os modelos de e-mail e o teste local com Docker.
 
@@ -58,7 +85,7 @@ Pronto para uso real, depois do TCC.
 - Fotos reais nos objetos de exemplo do modo demonstração, com licença livre e baixadas do Wikimedia Commons
   (`src/demo/fotos/`). O crédito de cada foto aparece na página do objeto e em `src/demo/fotos/CREDITOS.md`.
 - **Guia do código** (`entrega/guia-do-codigo.html`): roteiro da apresentação, tecnologias, mapa das pastas,
-  um exemplo do começo ao fim com trechos reais, segurança, testes, perguntas da banca e glossário.
+  um exemplo do começo ao fim com trechos reais, segurança, testes, perguntas da apresentação e glossário.
 - Arquivo `LEIA-ME.md` em `src/`, `src/pages/`, `src/features/`, `supabase/` e `tests/`, explicando cada pasta.
 
 ### Alterado

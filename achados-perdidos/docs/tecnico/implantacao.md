@@ -91,7 +91,39 @@ automatizar, habilite a extensão **pg_cron** (_Database → Extensions_) e agen
 select cron.schedule('retencao-achados', '0 3 * * *', $$select public.arquivar_vencidos_interno()$$);
 ```
 
-## 8. Verificação após implantar
+## 8. Avisos por e-mail (opcional)
+
+Os avisos do sino (pedido aprovado, informações pedidas, nova mensagem numa conversa, objeto
+parecido…) também podem ir por e-mail. O código já está pronto em
+`supabase/functions/enviar-avisos/`; falta só ligar:
+
+1. Crie uma conta gratuita no [Resend](https://resend.com), confirme um domínio (ou use o
+   remetente de testes) e gere uma **API key**.
+2. Publique a função e guarde os segredos **no Supabase** (nunca no código nem no Git):
+
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref SEU_PROJETO
+   npx supabase functions deploy enviar-avisos --no-verify-jwt
+   npx supabase secrets set RESEND_API_KEY=... AVISOS_WEBHOOK_SEGREDO=um-texto-longo-e-aleatorio \
+     EMAIL_REMETENTE="Achados e Perdidos <avisos@seu-dominio>" SITE_URL=https://seu-site
+   ```
+
+3. No painel: _Database → Webhooks → Create a new hook_. Tabela `notificacoes`, evento **Insert**,
+   tipo **Supabase Edge Functions**, função `enviar-avisos`, e o cabeçalho HTTP
+   `x-webhook-segredo` com o mesmo valor de `AVISOS_WEBHOOK_SEGREDO`.
+4. Teste: aprove um pedido de recuperação e confira a caixa de entrada do aluno.
+
+Cada pessoa pode desligar os avisos em **Meu perfil → Avisos por e-mail**. Contas desativadas ou
+excluídas nunca recebem e-mail.
+
+## 9. Aplicativo no celular (PWA)
+
+Depois de publicado em HTTPS, o site pode ser instalado como aplicativo: no Android/Chrome, pelo
+botão **Instalar aplicativo** no rodapé ou pelo menu do navegador; no iPhone, em _Compartilhar →
+Adicionar à Tela de Início_. As telas abrem mesmo sem internet; os dados sempre vêm do servidor.
+
+## 10. Verificação após implantar
 
 1. Crie uma conta de aluno e confirme o e-mail.
 2. Registre um objeto perdido (aparece na busca) e um encontrado (vai para moderação).

@@ -18,6 +18,7 @@ const CODIGOS_NEGOCIO = new Set([
   'nao_encontrado',
   'estado_invalido',
   'dominio_nao_permitido',
+  'contato_proibido',
 ])
 
 // Códigos do Supabase Auth (https://supabase.com/docs/guides/auth/debugging/error-codes)

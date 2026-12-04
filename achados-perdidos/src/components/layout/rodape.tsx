@@ -2,6 +2,9 @@
  * Rodapé institucional: identificação, canais oficiais da secretaria e links de informação.
  */
 import { Link } from 'react-router-dom'
+import { Smartphone } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { useInstalarAplicativo } from '@/lib/instalar'
 import { ContatoSecretaria } from '@/features/config/contato-secretaria'
 import { Logo } from './logo'
 
@@ -10,6 +13,19 @@ const LINKS = [
   { para: '/termos', rotulo: 'Termos de uso' },
   { para: '/privacidade', rotulo: 'Política de privacidade' },
 ]
+
+/** Aparece só quando o navegador permite instalar o site como aplicativo. */
+function BotaoInstalar() {
+  const { disponivel, instalar } = useInstalarAplicativo()
+  if (!disponivel) return null
+  return (
+    <li>
+      <Button variant="outline" size="sm" className="mt-2" onClick={() => void instalar()}>
+        <Smartphone /> Instalar aplicativo
+      </Button>
+    </li>
+  )
+}
 
 function TituloColuna({ children }: { children: string }) {
   return <h2 className="mb-3 text-xs font-semibold tracking-[0.12em] text-rodape-muted uppercase">{children}</h2>
@@ -44,6 +60,7 @@ export function Rodape() {
                 </Link>
               </li>
             ))}
+            <BotaoInstalar />
           </ul>
         </nav>
       </div>
@@ -52,7 +69,7 @@ export function Rodape() {
           <p>
             Nunca publique documentos, fotos de pessoas ou dados pessoais nos anúncios. Dúvidas? Fale com a secretaria.
           </p>
-          <p className="shrink-0">Criado como projeto de TCC: “Como ajudar a escola usando a tecnologia”.</p>
+          <p className="shrink-0">Projeto escolar: “Como ajudar a escola usando a tecnologia”.</p>
         </div>
       </div>
     </footer>

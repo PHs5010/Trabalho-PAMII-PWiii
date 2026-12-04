@@ -35,7 +35,7 @@ npm run demo
 
 Sem o `.env.local`, o site funciona inteiro no navegador com dados de exemplo e contas prontas
 (`secretaria@demo.invalid`, `ana@demo.invalid`, `bruno@demo.invalid`; senha `Demo12345`).
-Detalhes e roteiro para a banca: [modo demonstração](docs/tecnico/modo-demonstracao.md).
+Detalhes e roteiro para a apresentação: [modo demonstração](docs/tecnico/modo-demonstracao.md).
 
 **Com Supabase (uso real na escola):**
 
@@ -71,12 +71,13 @@ npm run supabase:iniciar && npm run test:supabase   # site + Supabase de verdade
 npm run lint && npm run typecheck && npm run build
 ```
 
-Resultado da última execução: **203 testes Vitest** (86 de banco, 108 de interface e modo demonstração, 9 de
-verificação do projeto) e **68 testes Playwright** (64 com a API simulada, incluindo acessibilidade no modo escuro e o botão de tema, 3 no modo demonstração e 1 do arquivo único aberto direto do
-disco), todos aprovados. Mais **3 testes no Supabase real** (`npm run test:supabase`): cadastro com e-mail de
-confirmação, troca de senha por e-mail, foto enviada ao Storage, moderação, pedido, devolução, bloqueio de
-acesso entre alunos e acessibilidade — sem nenhuma simulação. `npm audit` aponta um alerta no `picomatch` (ReDoS), já na versão mais recente e
-ainda sem correção publicada; ele é usado só pelas ferramentas de build e teste e não entra no site.
+Resultado da última execução: **229 testes Vitest** (94 de banco, 123 de interface e modo demonstração, 12 de
+verificação do projeto) e **74 testes Playwright** (66 com a API simulada, incluindo acessibilidade no modo
+escuro e o aplicativo instalável, 7 no modo demonstração — com conversa protegida, QR Code e relatório — e 1 do
+arquivo único aberto direto do disco), todos aprovados. Mais **4 testes no Supabase real**
+(`npm run test:supabase`): cadastro com e-mail de confirmação, troca de senha por e-mail, foto enviada ao
+Storage, moderação, pedido, devolução, conversa protegida com filtro de contato no servidor, denúncia, bloqueio de
+acesso entre alunos e acessibilidade — sem nenhuma simulação. `npm audit`: nenhuma vulnerabilidade.
 
 Como cada camada é testada:
 
@@ -148,7 +149,7 @@ Visão técnica: [arquitetura](docs/tecnico/arquitetura.md). Histórico: [CHANGE
 
 Índice completo: [docs/README.md](docs/README.md).
 
-- [Modo demonstração (sem Supabase) e roteiro para a banca](docs/tecnico/modo-demonstracao.md)
+- [Modo demonstração (sem Supabase) e roteiro para a apresentação](docs/tecnico/modo-demonstracao.md)
 - [Implantação (Supabase + Vercel/Netlify)](docs/tecnico/implantacao.md)
 - [Manual do usuário](docs/manuais/manual-usuario.md)
 - [Manual do administrador](docs/manuais/manual-administrador.md)

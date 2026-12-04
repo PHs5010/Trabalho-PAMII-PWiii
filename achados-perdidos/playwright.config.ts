@@ -4,7 +4,7 @@ import { defineConfig, devices } from '@playwright/test'
  * Dois conjuntos de testes de ponta a ponta, ambos no build de produção:
  *  - computador/celular: interface com a API do Supabase SIMULADA (tests/e2e/api-simulada.ts);
  *  - demonstracao: o site SEM Supabase, no modo demonstração (dados no navegador),
- *    sem nenhuma simulação de rede — é o que se apresenta na banca.
+ *    sem nenhuma simulação de rede — é o que se mostra na apresentação.
  * A segurança do banco real é validada nos testes do banco (npm run test:db).
  */
 const PORTA_API = 4180
@@ -16,7 +16,7 @@ const PORTA_REAL = 4173
  * (`npx supabase start`, precisa do Docker). Usa a URL e a chave pública padrão do ambiente local.
  */
 const supabaseReal = process.env.E2E_SUPABASE_REAL === '1'
-const SUPABASE_LOCAL = {
+export const SUPABASE_LOCAL = {
   VITE_SUPABASE_URL: process.env.E2E_SUPABASE_URL ?? 'http://127.0.0.1:54321',
   VITE_SUPABASE_ANON_KEY:
     process.env.E2E_SUPABASE_ANON_KEY ??

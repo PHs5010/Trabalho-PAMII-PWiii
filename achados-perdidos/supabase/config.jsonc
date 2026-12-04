@@ -503,4 +503,12 @@
       // "format_options": "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}",
     },
   },
+
+  // Avisos por e-mail: chamada pelo Database Webhook, que se identifica pelo cabeçalho
+  // x-webhook-segredo (conferido dentro da função), e não por login de usuário.
+  "functions": {
+    "enviar-avisos": {
+      "verify_jwt": false,
+    },
+  },
 }

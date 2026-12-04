@@ -7,6 +7,7 @@
  * aqui rodam no navegador, servindo apenas para demonstração.
  */
 import { CORES } from '@/lib/constantes'
+import { avisoContato, contatoProibido } from '@/lib/contato'
 import type {
   Categoria,
   Correspondencia,
@@ -20,7 +21,7 @@ import type {
   StatusSolicitacao,
   TipoNotificacao,
 } from '@/types/database'
-import { agora, diasAtras, hoje, novoId, TRANSICOES, type Estado } from './estado'
+import { agora, diasAtras, hoje, novoId, TRANSICOES, type ConversaRegistro, type Estado } from './estado'
 
 // ---------------------------------------------------------------- erros (mesmo formato do PostgreSQL)
 
@@ -47,6 +48,11 @@ function restricao(condicao: boolean, nome: string) {
 
 export function normalizar(texto: string) {
   return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+}
+
+/** Primeiro nome (cada lado da conversa não vê o nome completo do outro). */
+function primeiroNome(nome: string | null | undefined) {
+  return (nome ?? '').trim().split(' ')[0] || 'Aluno'
 }
 
 function limparTexto(texto: string | null | undefined) {
@@ -1795,6 +1801,13 @@ export class RegrasDemo {
       notificacoes: e.notificacoes
         .filter((n) => n.usuario_id === uid)
         .map((n) => ({ titulo: n.titulo, mensagem: n.mensagem, criado_em: n.criado_em, lida_em: n.lida_em })),
+      mensagens_em_conversas: e.conversaMensagens
+        .filter((m) => m.autor_id === uid)
+        .map((m) => ({
+          objeto: this.item(e.conversas.find((c) => c.id === m.conversa_id)?.item_id)?.titulo,
+          mensagem: m.texto,
+          criado_em: m.criado_em,
+        })),
     }
   }
 
@@ -1833,6 +1846,16 @@ export class RegrasDemo {
     }
     this.estado.notificacoes = this.estado.notificacoes.filter((n) => n.usuario_id !== uid)
     for (const d of this.estado.denuncias) if (d.denunciante_id === uid) d.denunciante_id = null
+    // Trigger perfis_anonimizar_conversas: apaga o texto e encerra as conversas.
+    for (const m of this.estado.conversaMensagens)
+      if (m.autor_id === uid) m.texto = 'Mensagem apagada (conta excluída).'
+    for (const c of this.estado.conversas)
+      if ((c.autor_item_id === uid || c.interessado_id === uid) && c.status === 'aberta')
+        Object.assign(c, {
+          status: 'encerrada',
+          motivo_status: 'Conta de um participante excluída',
+          atualizado_em: agora(),
+        })
     const usuario = this.estado.usuarios.find((u) => u.id === uid)
     if (usuario) Object.assign(usuario, { email: `removido-${uid}@removido.invalid`, senhaHash: '' })
     Object.assign(p, {
@@ -1844,6 +1867,375 @@ export class RegrasDemo {
       anonimizado_em: agora(),
     })
     this.auditar('excluir_conta', 'perfis', uid)
+    return null
+  }
+
+  // ============================================================ CONVERSAS ENTRE ALUNOS (migração 1300)
+
+  /** Horário sempre crescente: mantém a ordem das mensagens mesmo no mesmo milissegundo. */
+  private carimbo() {
+    const ultimo = this.estado.conversaMensagens.reduce((m, x) => (x.criado_em > m ? x.criado_em : m), '')
+    const t = agora()
+    return t > ultimo ? t : new Date(new Date(ultimo).getTime() + 1).toISOString()
+  }
+
+  private validarMensagemConversa(texto: unknown) {
+    const v = String(texto ?? '')
+      .replace(/[ \t]+/g, ' ')
+      .trim()
+    if (v.length < 1) erro('dados_invalidos', 'Escreva uma mensagem.')
+    if (v.length > 500) erro('dados_invalidos', 'A mensagem deve ter no máximo 500 caracteres.')
+    const contato = contatoProibido(v)
+    if (contato) erro('contato_proibido', avisoContato(contato))
+    return v
+  }
+
+  private situacaoConversa(c: ConversaRegistro) {
+    if (c.status !== 'aberta') return c.status
+    return STATUS_PUBLICOS.includes(this.item(c.item_id)!.status) ? 'aberta' : 'encerrada'
+  }
+
+  private exigirLimiteConversa(uid: string, novaConversa: boolean) {
+    const limite = (minutos: number) => new Date(Date.now() - minutos * 60_000).toISOString()
+    if (this.estado.conversaMensagens.filter((m) => m.autor_id === uid && m.criado_em > limite(10)).length >= 20)
+      erro('limite_excedido', 'Você enviou muitas mensagens em pouco tempo. Aguarde alguns minutos.')
+    if (
+      novaConversa &&
+      this.estado.conversas.filter((c) => c.interessado_id === uid && c.criado_em > limite(24 * 60)).length >= 5
+    )
+      erro('limite_excedido', 'Você iniciou muitas conversas hoje. Tente novamente amanhã.')
+  }
+
+  private registrarMensagemConversa(c: ConversaRegistro, autor: string, texto: string) {
+    const criado = this.carimbo()
+    const id = novoId()
+    this.estado.conversaMensagens.push({
+      id,
+      conversa_id: c.id,
+      autor_id: autor,
+      texto,
+      oculta: false,
+      motivo_ocultacao: null,
+      criado_em: criado,
+    })
+    c.atualizado_em = criado
+    const destino = autor === c.autor_item_id ? c.interessado_id : c.autor_item_id
+    if (autor === c.autor_item_id) c.lida_autor_em = criado
+    else c.lida_interessado_em = criado
+    const link = `/conversas/${c.id}`
+    if (!this.estado.notificacoes.some((n) => n.usuario_id === destino && n.link === link && !n.lida_em)) {
+      this.notificar(
+        destino,
+        'nova_mensagem',
+        'Nova mensagem',
+        `${primeiroNome(this.perfil(autor)?.nome)} enviou uma mensagem sobre "${this.item(c.item_id)?.titulo}".`,
+        link,
+      )
+    }
+    return id
+  }
+
+  private conversaParticipante(id: unknown, uid: string) {
+    const c = this.estado.conversas.find((x) => x.id === id)
+    if (!c || (c.autor_item_id !== uid && c.interessado_id !== uid)) erro('nao_encontrado', 'Conversa não encontrada.')
+    return c
+  }
+
+  iniciar_conversa(a: Args) {
+    const uid = this.exigirUsuarioAtivo()
+    const item = this.item(a.p_item)
+    const texto = this.validarMensagemConversa(a.p_texto)
+    if (!item || !STATUS_PUBLICOS.includes(item.status)) erro('nao_encontrado', 'Objeto não encontrado.')
+    if (item.criado_por === uid) erro('estado_invalido', 'Este anúncio é seu. Aguarde alguém entrar em contato.')
+    const existente = this.estado.conversas.find((c) => c.item_id === item.id && c.interessado_id === uid)
+    if (existente) {
+      if (this.situacaoConversa(existente) !== 'aberta') erro('estado_invalido', 'Esta conversa foi encerrada.')
+      this.exigirLimiteConversa(uid, false)
+      this.registrarMensagemConversa(existente, uid, texto)
+      return existente.id
+    }
+    let solicitacao: string | null = null
+    if (item.tipo === 'perdido') {
+      if (item.status !== 'publicado') erro('estado_invalido', 'Este objeto não está recebendo mensagens.')
+    } else {
+      solicitacao =
+        this.estado.solicitacoes.find(
+          (s) => s.item_id === item.id && s.solicitante_id === uid && s.status === 'aprovada',
+        )?.id ?? null
+      if (!solicitacao)
+        erro(
+          'estado_invalido',
+          'A conversa com quem encontrou o objeto abre depois que a secretaria aprova o seu pedido.',
+        )
+      if (this.perfil(item.criado_por)?.papel === 'admin')
+        erro('estado_invalido', 'Este objeto foi registrado pela secretaria. Fale com ela pela página do seu pedido.')
+    }
+    this.exigirLimiteConversa(uid, true)
+    const c: ConversaRegistro = {
+      id: novoId(),
+      item_id: item.id,
+      solicitacao_id: solicitacao,
+      autor_item_id: item.criado_por,
+      interessado_id: uid,
+      status: 'aberta',
+      motivo_status: null,
+      lida_autor_em: null,
+      lida_interessado_em: null,
+      criado_em: agora(),
+      atualizado_em: agora(),
+    }
+    this.estado.conversas.push(c)
+    this.registrarMensagemConversa(c, uid, texto)
+    return c.id
+  }
+
+  enviar_mensagem_conversa(a: Args) {
+    const uid = this.exigirUsuarioAtivo()
+    const c = this.conversaParticipante(a.p_id, uid)
+    const texto = this.validarMensagemConversa(a.p_texto)
+    if (this.situacaoConversa(c) !== 'aberta')
+      erro('estado_invalido', 'Esta conversa foi encerrada e não recebe novas mensagens.')
+    this.exigirLimiteConversa(uid, false)
+    return this.registrarMensagemConversa(c, uid, texto)
+  }
+
+  marcar_conversa_lida(a: Args) {
+    const c = this.estado.conversas.find((x) => x.id === a.p_id)
+    if (!c || !this.uid) return null
+    const momento = this.carimbo()
+    if (c.autor_item_id === this.uid) c.lida_autor_em = momento
+    else if (c.interessado_id === this.uid) c.lida_interessado_em = momento
+    else return null
+    for (const n of this.estado.notificacoes)
+      if (n.usuario_id === this.uid && n.link === `/conversas/${c.id}` && !n.lida_em) n.lida_em = agora()
+    return null
+  }
+
+  encerrar_conversa(a: Args) {
+    const uid = this.exigirUsuarioAtivo()
+    const c = this.conversaParticipante(a.p_id, uid)
+    if (c.status !== 'aberta') return null
+    Object.assign(c, {
+      status: 'encerrada',
+      motivo_status: 'Encerrada por um dos participantes',
+      atualizado_em: agora(),
+    })
+    return null
+  }
+
+  denunciar_mensagem(a: Args) {
+    const uid = this.exigirUsuarioAtivo()
+    const motivo = this.exigirMotivo(a.p_motivo)
+    const m = this.estado.conversaMensagens.find((x) => x.id === a.p_mensagem)
+    const c = m && this.estado.conversas.find((x) => x.id === m.conversa_id)
+    if (!m || !c || (c.autor_item_id !== uid && c.interessado_id !== uid))
+      erro('nao_encontrado', 'Mensagem não encontrada.')
+    if (m.autor_id === uid) erro('estado_invalido', 'Você não pode denunciar a própria mensagem.')
+    if (
+      this.estado.conversaDenuncias.some(
+        (d) => d.mensagem_id === m.id && d.denunciante_id === uid && d.status === 'aberta',
+      )
+    )
+      erro('conflito', 'Você já denunciou esta mensagem. A secretaria vai analisar.')
+    const id = novoId()
+    this.estado.conversaDenuncias.push({
+      id,
+      mensagem_id: m.id,
+      denunciante_id: uid,
+      motivo,
+      status: 'aberta',
+      moderado_por: null,
+      criado_em: agora(),
+      moderado_em: null,
+    })
+    this.notificarAdmins(
+      'denuncia_recebida',
+      'Mensagem denunciada',
+      'Um aluno denunciou uma mensagem em uma conversa.',
+      `/admin/conversas/${c.id}`,
+    )
+    return id
+  }
+
+  private mensagensDe(c: ConversaRegistro) {
+    return this.estado.conversaMensagens
+      .filter((m) => m.conversa_id === c.id)
+      .sort((x, y) => x.criado_em.localeCompare(y.criado_em))
+  }
+
+  private denunciasAbertas(c: ConversaRegistro) {
+    const ids = new Set(this.mensagensDe(c).map((m) => m.id))
+    return this.estado.conversaDenuncias.filter((d) => ids.has(d.mensagem_id) && d.status === 'aberta').length
+  }
+
+  minhas_conversas() {
+    const uid = this.uid
+    return this.estado.conversas
+      .filter((c) => c.autor_item_id === uid || c.interessado_id === uid)
+      .map((c) => {
+        const i = this.item(c.item_id)!
+        const autor = c.autor_item_id === uid
+        const msgs = this.mensagensDe(c)
+        const ultima = msgs[msgs.length - 1] as (typeof msgs)[number] | undefined
+        const lida = (autor ? c.lida_autor_em : c.lida_interessado_em) ?? ''
+        return {
+          id: c.id,
+          item_id: i.id,
+          item_titulo: i.titulo,
+          item_tipo: i.tipo,
+          categoria_icone: this.categoria(i.categoria_id)!.icone,
+          meu_papel: autor ? 'autor' : 'interessado',
+          outro_nome: primeiroNome(this.perfil(autor ? c.interessado_id : c.autor_item_id)?.nome),
+          situacao: this.situacaoConversa(c),
+          ultima_mensagem: ultima
+            ? ultima.oculta
+              ? 'Mensagem removida pela secretaria'
+              : ultima.texto.slice(0, 120)
+            : null,
+          ultima_em: ultima?.criado_em ?? c.criado_em,
+          nao_lidas: msgs.filter((m) => m.autor_id !== uid && m.criado_em > lida).length,
+        }
+      })
+      .sort((x, y) => y.ultima_em.localeCompare(x.ultima_em))
+  }
+
+  conversa_disponivel(a: Args) {
+    const uid = this.uid
+    const i = this.item(a.p_item)
+    if (!uid || !this.usuarioAtivo() || !i || i.criado_por === uid) return false
+    if (i.tipo === 'perdido') return i.status === 'publicado'
+    return (
+      STATUS_PUBLICOS.includes(i.status) &&
+      this.estado.solicitacoes.some((s) => s.item_id === i.id && s.solicitante_id === uid && s.status === 'aprovada') &&
+      this.perfil(i.criado_por)?.papel !== 'admin'
+    )
+  }
+
+  minha_conversa_do_item(a: Args) {
+    return this.estado.conversas.find((c) => c.item_id === a.p_item && c.interessado_id === this.uid)?.id ?? null
+  }
+
+  obter_conversa(a: Args) {
+    const c = this.estado.conversas.find((x) => x.id === a.p_id)
+    if (!c) return null
+    const admin = this.ehAdmin()
+    const papel =
+      c.autor_item_id === this.uid ? 'autor' : c.interessado_id === this.uid ? 'interessado' : admin ? 'admin' : null
+    if (!papel) return null
+    const i = this.item(c.item_id)!
+    const pa = this.perfil(c.autor_item_id)!
+    const pi = this.perfil(c.interessado_id)!
+    const msgs = this.mensagensDe(c)
+    const participante = (p: Perfil) => ({ id: p.id, nome: p.nome, email: p.email, turma: p.turma })
+    return {
+      id: c.id,
+      meu_papel: papel,
+      situacao: this.situacaoConversa(c),
+      motivo_status: c.motivo_status,
+      criado_em: c.criado_em,
+      item: {
+        id: i.id,
+        titulo: i.titulo,
+        tipo: i.tipo,
+        status: i.status,
+        categoria_icone: this.categoria(i.categoria_id)!.icone,
+      },
+      autor_nome: primeiroNome(pa.nome),
+      interessado_nome: primeiroNome(pi.nome),
+      mensagens: msgs.map((m) => ({
+        id: m.id,
+        lado: m.autor_id === c.autor_item_id ? 'autor' : m.autor_id === c.interessado_id ? 'interessado' : 'removido',
+        minha: m.autor_id === this.uid,
+        texto: m.oculta && !admin ? null : m.texto,
+        oculta: m.oculta,
+        criado_em: m.criado_em,
+        denunciei: this.estado.conversaDenuncias.some(
+          (d) => d.mensagem_id === m.id && d.denunciante_id === this.uid && d.status === 'aberta',
+        ),
+      })),
+      administracao: admin
+        ? {
+            autor: participante(pa),
+            interessado: participante(pi),
+            status_registrado: c.status,
+            denuncias: this.estado.conversaDenuncias
+              .filter((d) => msgs.some((m) => m.id === d.mensagem_id))
+              .sort((x, y) => x.criado_em.localeCompare(y.criado_em))
+              .map((d) => ({
+                id: d.id,
+                mensagem_id: d.mensagem_id,
+                motivo: d.motivo,
+                status: d.status,
+                criado_em: d.criado_em,
+                denunciante: primeiroNome(this.perfil(d.denunciante_id)?.nome),
+              })),
+          }
+        : null,
+    }
+  }
+
+  listar_conversas_admin(a: Args) {
+    this.exigirAdmin()
+    const lista = this.estado.conversas
+      .map((c) => ({ c, abertas: this.denunciasAbertas(c) }))
+      .filter((x) => !a.p_somente_denunciadas || x.abertas > 0)
+      .sort((x, y) => y.abertas - x.abertas || y.c.atualizado_em.localeCompare(x.c.atualizado_em))
+    return this.paginar(lista, a.p_pagina, a.p_por_pagina, 20).map(({ linha: { c, abertas }, total }) => ({
+      id: c.id,
+      item_id: c.item_id,
+      item_titulo: this.item(c.item_id)!.titulo,
+      autor_nome: this.perfil(c.autor_item_id)!.nome,
+      interessado_nome: this.perfil(c.interessado_id)!.nome,
+      situacao: this.situacaoConversa(c),
+      total_mensagens: this.mensagensDe(c).length,
+      denuncias_abertas: abertas,
+      atualizado_em: c.atualizado_em,
+      total,
+    }))
+  }
+
+  ocultar_mensagem(a: Args) {
+    const admin = this.exigirAdmin()
+    const motivo = this.exigirMotivo(a.p_motivo)
+    const m = this.estado.conversaMensagens.find((x) => x.id === a.p_mensagem)
+    if (!m) erro('nao_encontrado', 'Mensagem não encontrada.')
+    Object.assign(m, { oculta: true, motivo_ocultacao: motivo })
+    for (const d of this.estado.conversaDenuncias)
+      if (d.mensagem_id === m.id && d.status === 'aberta')
+        Object.assign(d, { status: 'procedente', moderado_por: admin, moderado_em: agora() })
+    this.auditar('ocultar_mensagem', 'conversas', m.conversa_id, { mensagem_id: m.id, motivo })
+    this.notificar(
+      m.autor_id,
+      'aviso_admin',
+      'Mensagem removida pela secretaria',
+      `Uma mensagem sua foi removida. Motivo: ${motivo}`,
+      `/conversas/${m.conversa_id}`,
+    )
+    return null
+  }
+
+  dispensar_denuncias_conversa(a: Args) {
+    const admin = this.exigirAdmin()
+    const ids = new Set(this.estado.conversaMensagens.filter((m) => m.conversa_id === a.p_id).map((m) => m.id))
+    let total = 0
+    for (const d of this.estado.conversaDenuncias)
+      if (ids.has(d.mensagem_id) && d.status === 'aberta') {
+        Object.assign(d, { status: 'improcedente', moderado_por: admin, moderado_em: agora() })
+        total++
+      }
+    this.auditar('dispensar_denuncias_conversa', 'conversas', String(a.p_id), { denuncias: total })
+    return total
+  }
+
+  bloquear_conversa(a: Args) {
+    this.exigirAdmin()
+    const motivo = this.exigirMotivo(a.p_motivo)
+    const c = this.estado.conversas.find((x) => x.id === a.p_id)
+    if (!c) erro('nao_encontrado', 'Conversa não encontrada.')
+    Object.assign(c, { status: 'bloqueada', motivo_status: motivo, atualizado_em: agora() })
+    this.auditar('bloquear_conversa', 'conversas', c.id, { motivo })
+    for (const p of [c.autor_item_id, c.interessado_id])
+      this.notificar(p, 'aviso_admin', 'Conversa bloqueada pela secretaria', `Motivo: ${motivo}`, `/conversas/${c.id}`)
     return null
   }
 

@@ -35,6 +35,10 @@ export function PaginaPrivacidade() {
           </li>
           <li>Objetos: descrição, categoria, cor, local, data aproximada e fotos do objeto.</li>
           <li>Pedidos de recuperação: justificativa e características informadas para comprovar a posse.</li>
+          <li>
+            Conversas entre alunos: as mensagens trocadas sobre um objeto. Telefones, e-mails, links e redes sociais são
+            bloqueados.
+          </li>
         </ul>
         <p>Não coletamos CPF, telefone, endereço, data de nascimento ou foto de perfil.</p>
       </Secao>
@@ -44,6 +48,10 @@ export function PaginaPrivacidade() {
           <li>Características de identificação de objetos encontrados ficam ocultas e servem para conferir a posse.</li>
           <li>Somente a administração da escola vê os dados de contas, pedidos e devoluções.</li>
           <li>Quem faz uma denúncia não é identificado para outros usuários.</li>
+          <li>
+            Nas conversas, cada participante vê só o primeiro nome do outro. A secretaria pode ler as conversas para
+            proteger os alunos e analisar denúncias.
+          </li>
         </ul>
       </Secao>
       <Secao titulo="Estudantes menores de idade">
@@ -57,8 +65,8 @@ export function PaginaPrivacidade() {
         <p>
           Objetos não reclamados são arquivados após o prazo definido pela escola. O histórico das devoluções é mantido
           pelo tempo necessário para auditoria. Em “Meu perfil” você pode corrigir seus dados, baixar uma cópia de tudo
-          o que está associado à sua conta e excluir a conta. Na exclusão, seu nome, e-mail e turma são apagados e os
-          registros históricos ficam anônimos.
+          o que está associado à sua conta e excluir a conta. Na exclusão, seu nome, e-mail e turma são apagados, o
+          texto das suas mensagens em conversas é apagado e os registros históricos ficam anônimos.
         </p>
       </Secao>
       <Secao titulo="Segurança e incidentes">

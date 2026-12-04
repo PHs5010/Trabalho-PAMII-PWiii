@@ -16,7 +16,7 @@ export function useAcaoAdmin<A>(executar: (args: A) => Promise<unknown>, sucesso
     mutationFn: executar,
     onSuccess: () => {
       toast.success(sucesso)
-      for (const chave of ['admin', 'item', 'publico', 'solicitacoes', 'historico', 'notificacoes']) {
+      for (const chave of ['admin', 'item', 'publico', 'solicitacoes', 'historico', 'notificacoes', 'conversas']) {
         queryClient.invalidateQueries({ queryKey: [chave] })
       }
     },

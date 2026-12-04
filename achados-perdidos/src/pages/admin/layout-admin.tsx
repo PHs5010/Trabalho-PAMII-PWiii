@@ -2,7 +2,19 @@
  * Estrutura da área administrativa: menu lateral (abas roláveis no celular) com contadores de pendências.
  */
 import { NavLink, Outlet } from 'react-router-dom'
-import { ChartColumn, ClipboardCheck, Flag, Gauge, History, Inbox, Package, Settings, Users } from 'lucide-react'
+import {
+  ChartColumn,
+  ClipboardCheck,
+  Flag,
+  Gauge,
+  History,
+  Inbox,
+  MessagesSquare,
+  Package,
+  QrCode,
+  Settings,
+  Users,
+} from 'lucide-react'
 import { useResumoAdmin } from '@/features/admin/consultas'
 import { cn } from '@/lib/utils'
 import type { ResumoAdmin } from '@/types/database'
@@ -14,7 +26,9 @@ const ITENS: { para: string; rotulo: string; icone: typeof Gauge; contador?: (r:
   { para: '/admin/solicitacoes', rotulo: 'Solicitações', icone: Inbox, contador: (r) => r.solicitacoes_pendentes },
   { para: '/admin/objetos', rotulo: 'Objetos', icone: Package },
   { para: '/admin/denuncias', rotulo: 'Denúncias', icone: Flag, contador: (r) => r.denuncias_abertas },
+  { para: '/admin/conversas', rotulo: 'Conversas', icone: MessagesSquare },
   { para: '/admin/usuarios', rotulo: 'Usuários', icone: Users, contador: (r) => r.contas_pendentes },
+  { para: '/admin/impressao', rotulo: 'Cartaz e etiquetas', icone: QrCode },
   { para: '/admin/configuracoes', rotulo: 'Configurações', icone: Settings },
   { para: '/admin/auditoria', rotulo: 'Auditoria', icone: History },
 ]

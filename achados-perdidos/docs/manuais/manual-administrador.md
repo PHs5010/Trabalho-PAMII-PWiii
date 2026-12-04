@@ -37,6 +37,24 @@ A remoção é lógica: o registro permanece no histórico.
 Decida se procede, registre a decisão e, se for o caso, remova o anúncio. A identidade de quem
 denunciou não é exibida.
 
+## Conversas entre alunos
+
+Em **Administração → Conversas** ficam todas as conversas, com as denunciadas no topo (filtro “Com
+denúncia aberta”). Na conversa você vê os nomes completos e e-mails dos dois lados e pode:
+
+- **Ocultar** uma mensagem (o autor é avisado com o motivo);
+- **Arquivar denúncias** quando não há problema;
+- **Bloquear conversa** (ninguém mais envia mensagens; os dois são avisados).
+
+Tudo fica registrado em **Auditoria**. O site já recusa telefone, e-mail, links e redes sociais.
+
+## Cartaz e etiquetas (QR Code)
+
+Em **Administração → Cartaz e etiquetas**: imprima o **cartaz A4** para os corredores (o QR Code abre a
+lista de objetos) e **etiquetas** para colar nos objetos guardados (o QR Code abre o anúncio e o código
+curto ajuda a achar o objeto na caixa). Na página de um objeto encontrado, o botão **Etiqueta** já abre
+com ele marcado.
+
 ## Usuários
 
 Aprove contas pendentes, desative contas (com motivo) e conceda ou retire acesso administrativo.
@@ -47,6 +65,9 @@ Ninguém altera o próprio acesso, e sempre deve restar pelo menos um administra
 Escolha o período e a categoria. A **taxa de recuperação** é: encontrados devolvidos ÷ encontrados
 publicados no período × 100 (sem encontrados publicados, a taxa não é exibida). **Exportar CSV** gera
 uma planilha sem dados pessoais, compatível com o Excel.
+
+Para a direção, escolha o **mês do relatório** e clique em **Relatório em PDF**; na janela de
+impressão, escolha “Salvar como PDF”. O relatório não traz nomes de alunos.
 
 ## Configurações
 

@@ -1,6 +1,6 @@
 /**
  * Canais oficiais da secretaria (local, horário, telefone, e-mail e endereço), lidos das configurações.
- * Todo contato sobre objetos passa pela secretaria: não existe contato direto entre usuários.
+ * Entregas, retiradas e dúvidas passam pela secretaria (os alunos só conversam pela conversa protegida).
  */
 import type { ReactNode } from 'react'
 import { Clock, DoorOpen, ExternalLink, Mail, MapPin, Phone } from 'lucide-react'
@@ -82,7 +82,7 @@ export function CartaoSecretaria({ className }: { className?: string }) {
         Fale com a secretaria
       </h2>
       <p className="mt-1 mb-4 text-sm text-muted-foreground">
-        Dúvidas, entregas e retiradas são sempre tratadas pela secretaria. Não há contato direto entre alunos.
+        Dúvidas, entregas e retiradas são sempre tratadas pela secretaria.
       </p>
       <ContatoSecretaria />
     </section>

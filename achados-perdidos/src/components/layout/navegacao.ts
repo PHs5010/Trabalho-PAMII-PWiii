@@ -8,6 +8,7 @@ export const LINKS_PRINCIPAIS: { para: string; rotulo: string }[] = [
 export const LINKS_USUARIO: { para: string; rotulo: string }[] = [
   { para: '/meus-objetos', rotulo: 'Meus objetos' },
   { para: '/minhas-solicitacoes', rotulo: 'Minhas solicitações' },
+  { para: '/conversas', rotulo: 'Conversas' },
   { para: '/notificacoes', rotulo: 'Notificações' },
   { para: '/perfil', rotulo: 'Meu perfil' },
 ]

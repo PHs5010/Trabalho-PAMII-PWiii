@@ -133,6 +133,7 @@ export async function simularApi(page: Page, papel: Papel, respostas: Record<str
     papel: papel === 'admin' ? 'admin' : 'usuario',
     situacao: 'ativo',
     anonimizado_em: null,
+    avisos_email: true,
     criado_em: agora,
     atualizado_em: agora,
   }

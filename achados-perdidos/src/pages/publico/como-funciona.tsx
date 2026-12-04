@@ -26,7 +26,12 @@ const PERGUNTAS = [
   {
     pergunta: 'Posso falar direto com quem achou (ou perdeu) o objeto?',
     resposta:
-      'Não. Por segurança, a plataforma não mostra quem registrou o anúncio e não tem conversa entre alunos. Todo contato, entrega e retirada é feito pela secretaria, que confere as informações antes de devolver.',
+      'Sim, pela conversa protegida da plataforma. Em um anúncio de objeto perdido, use “Acho que encontrei”. Em um objeto encontrado por outro aluno, a conversa abre depois que a secretaria aprova o seu pedido. Cada um vê só o primeiro nome do outro, o sistema bloqueia telefones, e-mails, links e redes sociais, a secretaria pode ler as mensagens e qualquer mensagem pode ser denunciada. A entrega continua sendo feita na secretaria.',
+  },
+  {
+    pergunta: 'Alguém pediu dinheiro ou meu contato na conversa. O que faço?',
+    resposta:
+      'Não responda e use o botão “Denunciar” abaixo da mensagem. A secretaria analisa, pode remover a mensagem e bloquear a conversa. Nunca combine encontros fora da escola: a devolução é sempre feita na secretaria, sem custo.',
   },
   {
     pergunta: 'Como falo com a secretaria?',

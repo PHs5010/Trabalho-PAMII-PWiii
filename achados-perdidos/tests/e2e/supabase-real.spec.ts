@@ -8,6 +8,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { crc32, deflateSync } from 'node:zlib'
 import { expect, test, type Page } from '@playwright/test'
+import { SUPABASE_LOCAL } from '../../playwright.config'
 
 const MAILPIT = process.env.E2E_MAILPIT_URL ?? 'http://127.0.0.1:54324'
 const SENHA_DEMO = 'Demo12345'
@@ -227,5 +228,56 @@ test('páginas públicas no Supabase real sem erros e acessíveis', async ({ pag
     expect(axe.violations.map((v) => `${rota}: ${v.id}`)).toEqual([])
   }
   await expect(page.getByRole('region', { name: 'Modo demonstração' })).toHaveCount(0)
+  expect(erros).toEqual([])
+})
+
+test('conversa protegida de verdade: filtro no servidor, aviso, denúncia e leitura pela secretaria', async ({
+  page,
+}) => {
+  const erros = vigiarErros(page)
+  // Bruno viu a garrafa que a Ana perdeu.
+  await entrar(page, 'bruno@demo.invalid')
+  await page.goto('/objetos/dddddddd-1000-4000-8000-000000000005')
+  await page.getByLabel('Primeira mensagem').fill('Vi uma garrafa azul na cantina hoje, depois do intervalo.')
+  await page.getByRole('button', { name: 'Enviar mensagem' }).click()
+  await expect(page.getByRole('heading', { name: 'Conversa com Ana' })).toBeVisible()
+  // O servidor (não só o navegador) recusa contato pessoal.
+  const token = await page.evaluate(() => {
+    const chave = Object.keys(localStorage).find((k) => k.startsWith('sb-'))!
+    return JSON.parse(localStorage.getItem(chave)!).access_token as string
+  })
+  const resposta = await fetch(`${SUPABASE_LOCAL.VITE_SUPABASE_URL}/rest/v1/rpc/enviar_mensagem_conversa`, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_LOCAL.VITE_SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ p_id: new URL(page.url()).pathname.split('/').pop(), p_texto: 'me chama no 11 98765-4321' }),
+  })
+  const recusa = { status: resposta.status, corpo: (await resposta.json()) as { hint?: string } }
+  expect(recusa.status).toBe(400)
+  expect(recusa.corpo.hint).toBe('contato_proibido')
+  await sair(page)
+
+  // Ana recebe o aviso, lê só o primeiro nome do Bruno e denuncia.
+  await entrar(page, 'ana@demo.invalid')
+  await page.goto('/conversas')
+  await expect(page.getByText('1 nova')).toBeVisible()
+  await page.getByRole('link', { name: /Garrafa térmica azul/ }).click()
+  await expect(page.getByRole('heading', { name: 'Conversa com Bruno' })).toBeVisible()
+  await expect(page.getByText('demo.invalid')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Denunciar' }).click()
+  await page.getByLabel(/Motivo/).fill('Teste de denúncia no Supabase real')
+  await page.getByRole('button', { name: 'Enviar denúncia' }).click()
+  await expect(page.getByText('Denúncia enviada', { exact: true })).toBeVisible()
+  await sair(page)
+
+  // A secretaria vê a denúncia e os dados completos.
+  await entrar(page, 'admin@demo.invalid')
+  await page.goto('/admin/conversas?filtro=denunciadas')
+  await page.getByRole('link', { name: /Garrafa térmica azul/ }).click()
+  await expect(page.getByText('bruno@demo.invalid')).toBeVisible()
+  await expect(page.getByText('Teste de denúncia no Supabase real')).toBeVisible()
   expect(erros).toEqual([])
 })

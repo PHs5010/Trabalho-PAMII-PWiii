@@ -11,6 +11,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useAuth } from '@/features/auth/contexto'
+import { IniciarConversa } from '@/features/conversas/iniciar-conversa'
 import { CreditoFotos } from '@/demo/credito-foto'
 import { CartaoSecretaria } from '@/features/config/contato-secretaria'
 import { useConfiguracoes } from '@/features/config/use-configuracoes'
@@ -193,6 +194,15 @@ export function PaginaObjetoDetalhe() {
               )}
             </CardContent>
           </Card>
+
+          {!ehEncontrado && sessao && !ehAdmin && !item.eh_autor && (
+            <IniciarConversa
+              itemId={item.id}
+              titulo="Acho que encontrei"
+              descricao="Viu este objeto ou acha que está com ele? Mande uma mensagem para quem perdeu, sem trocar contatos pessoais."
+              placeholder="Ex.: Vi um parecido no auditório ontem, depois da palestra."
+            />
+          )}
 
           <CartaoSecretaria className="lg:hidden" />
 

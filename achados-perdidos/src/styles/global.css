@@ -265,3 +265,34 @@
 .gradiente-marca {
   background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
 }
+
+/* Impressão (cartaz, etiquetas e relatório): só o conteúdo de .so-impressao vai para o papel,
+   sempre em fundo branco, mesmo no modo escuro. */
+.so-impressao {
+  display: none;
+}
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  body:has(.so-impressao) > *:not(.so-impressao) {
+    display: none !important;
+  }
+  body:has(.so-impressao) {
+    background: #fff !important;
+  }
+  .so-impressao {
+    display: block;
+    color: #0f172a;
+    background: #fff;
+    font-family: inherit;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .quebra-pagina {
+    break-after: page;
+  }
+  .sem-quebra {
+    break-inside: avoid;
+  }
+}

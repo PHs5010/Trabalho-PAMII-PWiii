@@ -94,6 +94,14 @@ export const rotas: RouteObject[] = [
             ),
           },
           {
+            path: 'conversas',
+            lazy: pagina(() => import('@/pages/usuario/conversas').then((m) => ({ default: m.PaginaConversas }))),
+          },
+          {
+            path: 'conversas/:id',
+            lazy: pagina(() => import('@/pages/usuario/conversa').then((m) => ({ default: m.PaginaConversa }))),
+          },
+          {
             path: 'notificacoes',
             lazy: pagina(() => import('@/pages/usuario/notificacoes').then((m) => ({ default: m.PaginaNotificacoes }))),
           },
@@ -139,6 +147,16 @@ export const rotas: RouteObject[] = [
                 ),
               },
               {
+                path: 'conversas',
+                lazy: pagina(() =>
+                  import('@/pages/admin/conversas').then((m) => ({ default: m.PaginaAdminConversas })),
+                ),
+              },
+              {
+                path: 'conversas/:id',
+                lazy: pagina(() => import('@/pages/admin/conversa').then((m) => ({ default: m.PaginaAdminConversa }))),
+              },
+              {
                 path: 'denuncias',
                 lazy: pagina(() =>
                   import('@/pages/admin/denuncias').then((m) => ({ default: m.PaginaAdminDenuncias })),
@@ -152,6 +170,12 @@ export const rotas: RouteObject[] = [
                 path: 'indicadores',
                 lazy: pagina(() =>
                   import('@/pages/admin/indicadores').then((m) => ({ default: m.PaginaAdminIndicadores })),
+                ),
+              },
+              {
+                path: 'impressao',
+                lazy: pagina(() =>
+                  import('@/pages/admin/impressao').then((m) => ({ default: m.PaginaAdminImpressao })),
                 ),
               },
               {

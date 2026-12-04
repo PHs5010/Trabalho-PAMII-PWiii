@@ -12,9 +12,18 @@ Ao criar a conta, você concorda com os **termos de uso** (link no rodapé) e a 
 
 ## Falar com a secretaria
 
-Todo contato sobre objetos é feito pela secretaria: **não há contato direto entre alunos**, e o site
-não mostra quem registrou um anúncio. Os canais oficiais (local, horário, telefone e e-mail) aparecem no
-rodapé de todas as páginas e na página de cada objeto.
+Entregas, retiradas e dúvidas são tratadas pela secretaria. Os canais oficiais (local, horário,
+telefone e e-mail) aparecem no rodapé de todas as páginas e na página de cada objeto.
+
+## Conversar com quem perdeu ou encontrou
+
+- Viu um objeto que alguém perdeu? Abra o anúncio e use **Acho que encontrei** para mandar uma mensagem.
+- Seu pedido de um objeto encontrado por outro aluno foi aprovado? Na página do pedido, use **Falar com
+  quem encontrou**.
+- As conversas ficam em **Conversas** (menu da conta). Cada um vê só o primeiro nome do outro.
+- O site **bloqueia telefone, e-mail, links e redes sociais**, e a **secretaria pode ler as conversas**.
+- Alguém pediu dinheiro, contato ou encontro fora da escola? Clique em **Denunciar** abaixo da mensagem.
+- A entrega continua sendo **na secretaria**.
 
 ## Procurar um objeto
 
@@ -48,8 +57,14 @@ rodapé de todas as páginas e na página de cada objeto.
 
 ## Notificações
 
-O sino no topo mostra as novidades (pedidos, moderação, objetos parecidos). Em **Notificações** você
-pode abrir cada aviso ou marcar todos como lidos.
+O sino no topo mostra as novidades (pedidos, moderação, objetos parecidos, mensagens). Em
+**Notificações** você pode abrir cada aviso ou marcar todos como lidos. Os avisos importantes também
+chegam por e-mail; para desligar, desmarque **Avisos por e-mail** em **Meu perfil**.
+
+## Instalar no celular
+
+Com o site aberto no celular, use **Instalar aplicativo** (rodapé) ou, no iPhone, **Compartilhar →
+Adicionar à Tela de Início**. Ele abre como um aplicativo, com ícone próprio.
 
 ## Denunciar um anúncio
 

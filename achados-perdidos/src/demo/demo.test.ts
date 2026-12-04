@@ -194,3 +194,68 @@ describe('modo demonstração: fluxo completo', () => {
     expect(data[0].motivos).not.toContain('Mesma marca (+15)')
   })
 })
+
+describe('modo demonstração: conversas protegidas', () => {
+  it('Bruno lê a mensagem da Ana, responde só com o primeiro nome visível e o filtro barra telefone', async () => {
+    await entrar('bruno@demo.invalid')
+    const { data: lista } = await rpc<{ id: string; outro_nome: string; nao_lidas: number }[]>('minhas_conversas')
+    expect(lista).toHaveLength(1)
+    expect(lista[0]).toMatchObject({ outro_nome: 'Ana', nao_lidas: 1, meu_papel: 'autor' })
+    const id = lista[0].id
+
+    const telefone = await rpc('enviar_mensagem_conversa', { p_id: id, p_texto: 'me liga 11 98765-4321' })
+    expect(telefone.error).toMatchObject({ hint: 'contato_proibido' })
+    expect((await rpc('enviar_mensagem_conversa', { p_id: id, p_texto: 'É meu sim! Pode avisar.' })).error).toBeNull()
+    await rpc('marcar_conversa_lida', { p_id: id })
+
+    const { data: conversa } = await rpc<{ autor_nome: string; interessado_nome: string; mensagens: unknown[] }>(
+      'obter_conversa',
+      { p_id: id },
+    )
+    expect(conversa).toMatchObject({ autor_nome: 'Bruno', interessado_nome: 'Ana', administracao: null })
+    expect(JSON.stringify(conversa)).not.toMatch(/Rocha|Lima|demo\.invalid/)
+    expect(conversa.mensagens).toHaveLength(2)
+
+    await entrar('ana@demo.invalid')
+    const { data: daAna } = await rpc<{ nao_lidas: number }[]>('minhas_conversas')
+    expect(daAna[0].nao_lidas).toBe(1)
+  })
+
+  it('denúncia chega à secretaria, que oculta a mensagem e bloqueia a conversa', async () => {
+    await entrar('bruno@demo.invalid')
+    const { data: lista } = await rpc<{ id: string }[]>('minhas_conversas')
+    const id = lista[0].id
+    const { data: c } = await rpc<{ mensagens: { id: string }[] }>('obter_conversa', { p_id: id })
+    const msg = c.mensagens[0].id
+    expect((await rpc('denunciar_mensagem', { p_mensagem: msg, p_motivo: 'Mensagem estranha' })).error).toBeNull()
+
+    await entrar('secretaria@demo.invalid')
+    const { data: admin } = await rpc<{ id: string; denuncias_abertas: number }[]>('listar_conversas_admin', {
+      p_somente_denunciadas: true,
+    })
+    expect(admin).toMatchObject([{ id, denuncias_abertas: 1 }])
+    await rpc('ocultar_mensagem', { p_mensagem: msg, p_motivo: 'Conteúdo inadequado' })
+    await rpc('bloquear_conversa', { p_id: id, p_motivo: 'Conteúdo inadequado' })
+
+    await entrar('bruno@demo.invalid')
+    const { data: depois } = await rpc<{ situacao: string; mensagens: { texto: string | null }[] }>('obter_conversa', {
+      p_id: id,
+    })
+    expect(depois.situacao).toBe('bloqueada')
+    expect(depois.mensagens[0].texto).toBeNull()
+    expect((await rpc('enviar_mensagem_conversa', { p_id: id, p_texto: 'oi' })).error).toMatchObject({
+      hint: 'estado_invalido',
+    })
+  })
+
+  it('a conversa sobre objeto encontrado só abre com o pedido aprovado e quem registrou sendo aluno', async () => {
+    await entrar('ana@demo.invalid')
+    const { data: itens } = await rpc<{ id: string; titulo: string; tipo: string }[]>('buscar_itens', {
+      p_por_pagina: 48,
+    })
+    const garrafa = itens.find((i) => i.tipo === 'encontrado' && i.titulo === 'Garrafa térmica azul')!
+    expect((await rpc<boolean>('conversa_disponivel', { p_item: garrafa.id })).data).toBe(false)
+    const boneDoBruno = itens.find((i) => i.titulo.startsWith('Boné'))!
+    expect((await rpc<boolean>('conversa_disponivel', { p_item: boneDoBruno.id })).data).toBe(true)
+  })
+})

@@ -12,7 +12,19 @@ export default defineConfig(({ mode }) => {
   if (mode === 'arquivo-unico') {
     return {
       base: './',
-      plugins: [react(), tailwindcss(), viteSingleFile()],
+      plugins: [
+        react(),
+        tailwindcss(),
+        viteSingleFile(),
+        // Aberto direto do computador não há aplicativo instalável: tira o manifesto e os ícones.
+        {
+          name: 'sem-pwa-no-arquivo-unico',
+          transformIndexHtml: (html: string) =>
+            html
+              .replace(/\s*<link rel="(manifest|apple-touch-icon)"[^>]*>/g, '')
+              .replace(/\s*<meta name="apple-[^>]*>/g, ''),
+        },
+      ],
       resolve: { alias: { '@': path.resolve(__dirname, './src') } },
       define: {
         'import.meta.env.VITE_ROTEAMENTO': JSON.stringify('hash'),

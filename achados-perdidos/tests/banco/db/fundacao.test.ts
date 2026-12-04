@@ -108,6 +108,20 @@ describe('estrutura do banco', () => {
           'aplicar_retencao',
           'exportar_meus_dados',
           'excluir_minha_conta',
+          // Conversas protegidas (as de administração chamam exigir_admin)
+          'iniciar_conversa',
+          'enviar_mensagem_conversa',
+          'marcar_conversa_lida',
+          'encerrar_conversa',
+          'denunciar_mensagem',
+          'minhas_conversas',
+          'minha_conversa_do_item',
+          'conversa_disponivel',
+          'obter_conversa',
+          'listar_conversas_admin',
+          'ocultar_mensagem',
+          'dispensar_denuncias_conversa',
+          'bloquear_conversa',
         ].sort(),
       )
     })

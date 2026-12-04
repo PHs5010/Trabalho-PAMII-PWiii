@@ -26,6 +26,8 @@ test('abre com duplo clique, sem servidor nem internet, e o fluxo funciona', asy
   await page.goto(arquivo)
   await expect(page.getByRole('region', { name: 'Modo demonstração' })).toBeVisible()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Perdeu ou encontrou algo')
+  // Sem aplicativo instalável no arquivo aberto do disco.
+  await expect(page.locator('link[rel="manifest"]')).toHaveCount(0)
 
   await page.getByRole('link', { name: 'Entrar' }).click()
   await page.getByRole('button', { name: 'Entrar como Bruno' }).click()

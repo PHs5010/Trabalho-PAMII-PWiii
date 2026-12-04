@@ -164,7 +164,7 @@ export function criarClienteDemo() {
       const alvos = visiveis(t, e, r, uid).filter((l) => filtros.every((f) => f(l)))
       const colunas = Object.keys(valores)
       const permitidas: Record<string, string[]> = {
-        perfis: ['nome', 'vinculo', 'turma'],
+        perfis: ['nome', 'vinculo', 'turma', 'avisos_email'],
         notificacoes: ['lida_em'],
         categorias: ['nome', 'slug', 'icone', 'campos_extras', 'ordem', 'ativa'],
         locais: ['nome', 'descricao', 'ativo'],
@@ -348,6 +348,7 @@ export function criarClienteDemo() {
           papel: 'usuario',
           situacao: config.exige_aprovacao_cadastro ? 'pendente' : 'ativo',
           anonimizado_em: null,
+          avisos_email: true,
           criado_em: agora(),
           atualizado_em: agora(),
         })

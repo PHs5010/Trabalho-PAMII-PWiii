@@ -18,7 +18,7 @@ Decisão central de arquitetura: **as regras de negócio e de permissão ficam n
 
 O front-end é responsável por UX e validação de conveniência (Zod); o banco repete as validações essenciais com `CHECK`, `NOT NULL`, `FOREIGN KEY`, enums e funções.
 
-**Por que não um back-end Node separado?** Para um TCC, o Supabase com RLS + funções SQL oferece segurança verificável no servidor com menos peças móveis. Edge Functions só serão usadas se algo exigir a chave `service_role` (ex.: e-mails transacionais customizados) — essa chave nunca vai ao navegador.
+**Por que não um back-end Node separado?** Para um projeto escolar, o Supabase com RLS + funções SQL oferece segurança verificável no servidor com menos peças móveis. Edge Functions só serão usadas se algo exigir a chave `service_role` (ex.: e-mails transacionais customizados) — essa chave nunca vai ao navegador.
 
 ---
 
@@ -302,7 +302,7 @@ achados-perdidos/
     ├── arquitetura.md  banco-de-dados.md  seguranca-e-privacidade.md
     ├── manual-usuario.md  manual-administrador.md  implantacao.md
     ├── testes-e-resultados.md  limitacoes.md
-    └── tcc/                     # documento acadêmico
+    └── trabalho/                # documento do trabalho
 ```
 
 ---
@@ -387,9 +387,9 @@ Fórmula proposta da **taxa de recuperação** (documentada no dashboard):
 | Fraude na reivindicação                            | Objeto entregue à pessoa errada   | Características ocultas + conferência presencial + aprovação ≠ entrega                                                                                                                          |
 | Exposição de dados de menores                      | Jurídico/ético                    | Minimização, RLS, testes de vazamento, revisão da política pela escola                                                                                                                          |
 | Imagens inadequadas                                | Moderação                         | Moderação prévia de encontrados, denúncia, remoção por admin                                                                                                                                    |
-| Escopo amplo para prazo de TCC                     | Entrega incompleta                | Fases com MVP priorizado; recursos complementares (e-mail, relatórios PDF) por último                                                                                                           |
+| Escopo amplo para o prazo do trabalho              | Entrega incompleta                | Fases com MVP priorizado; recursos complementares (e-mail, relatórios PDF) por último                                                                                                           |
 | Abuso (spam de cadastros)                          | Ruído                             | Limites no banco, aprovação de cadastro opcional, rate limit do Auth                                                                                                                            |
-| Plano gratuito do Supabase pausa projetos inativos | Indisponibilidade na demonstração | Documentar; acessar o projeto antes da banca                                                                                                                                                    |
+| Plano gratuito do Supabase pausa projetos inativos | Indisponibilidade na demonstração | Documentar; acessar o projeto antes da apresentação                                                                                                                                             |
 | Ambiente de desenvolvimento efêmero                | Perda de código                   | **Repositório Git remoto obrigatório** (ver perguntas)                                                                                                                                          |
 
 Limitações assumidas: sem app nativo; notificações por e-mail opcionais; sem reconhecimento de imagem; correspondência baseada em regras (não IA); sem integração com sistemas acadêmicos da escola.
@@ -398,7 +398,7 @@ Limitações assumidas: sem app nativo; notificações por e-mail opcionais; sem
 
 ## 10. Cronograma sugerido
 
-Duração de referência para um TCC: **12 semanas** (ajustável ao calendário da escola).
+Duração de referência para o projeto: **12 semanas** (ajustável ao calendário da escola).
 
 | Semanas | Fase                         | Entregas verificáveis                                                                                                      |
 | ------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
