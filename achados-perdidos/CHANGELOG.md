@@ -2,6 +2,55 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.9.0] — 2026-12-03
+
+Com a cara da Etec Prof. Camargo Aranha.
+
+### Adicionado
+
+- **Modo claro e modo escuro**: botão no cabeçalho (sol/lua). Sem escolha, segue o sistema; a escolha fica
+  salva no navegador (`src/lib/tema.ts`, `src/components/layout/botao-tema.tsx`).
+- **Endereço da escola** com link "Ver no mapa" no rodapé e no cartão da secretaria. Novo campo em
+  Administração → Configurações (migração `1200`, que também preenche nome e endereço da Etec).
+- Nome da escola na marca do site e no topo da página inicial (vem das configurações).
+- Seis fotos reais novas nos exemplos (calculadora HP 12C, óculos, boné, pen drive, jaqueta jeans, cabo de
+  carregador), com créditos.
+- Testes de acessibilidade no modo escuro e do botão de tema.
+
+### Alterado
+
+- **Paleta nova, mais moderna**: índigo (`--marca`, botões principais, links e gráficos) com o topo da página
+  inicial em degradê índigo → violeta, selo "AP" em degradê e cartões que sobem levemente ao passar o mouse.
+  Modo escuro em azul-noite em vez de preto puro. O verde ficou só para estados ("Encontrado", sucesso).
+  Todas as combinações continuam com contraste WCAG AA nos dois modos.
+- Exemplos da demonstração reescritos: 14 objetos com foto, nomes realistas sem "(demonstração)", locais
+  de uma Etec (laboratório de informática, auditório) e devoluções espalhadas pelos últimos meses, para os
+  gráficos de indicadores ficarem completos.
+
+## [1.8.0] — 2026-12-03
+
+Pronto para uso real, depois do TCC.
+
+### Adicionado
+
+- Testes de ponta a ponta contra um **Supabase de verdade** rodando no computador (`npm run test:supabase`):
+  cadastro com confirmação por e-mail, recusa de e-mail de fora da escola, troca de senha, foto no Storage,
+  moderação, pedido, aprovação, devolução, auditoria, bloqueio entre alunos e acessibilidade.
+- E-mails de confirmação, nova senha e troca de e-mail **em português**, com a identidade do site
+  (`supabase/templates/`).
+- `supabase/config.jsonc` e os comandos `supabase:iniciar` / `supabase:parar` para subir o Supabase local.
+- Miniatura da foto de cada objeto em **Meus objetos**.
+
+### Alterado
+
+- Rodapé com texto de site institucional; o crédito do TCC fica na linha final.
+- Área de administração alinhada à largura do resto do site.
+- Passo a passo de implantação com os modelos de e-mail e o teste local com Docker.
+
+### Corrigido
+
+- Aviso do React Router no console ao abrir o site pela primeira vez.
+
 ## [1.7.0] — 2026-11-27
 
 ### Adicionado

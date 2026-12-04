@@ -12,13 +12,13 @@ type Props = { item: Omit<ItemResumo, 'total'> }
 
 export function CardItem({ item }: Props) {
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-lg border bg-card transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring hover:border-foreground/30">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border bg-card transition-[border-color,box-shadow,transform] duration-200 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring hover:-translate-y-0.5 hover:border-marca/50 hover:shadow-lg hover:shadow-indigo-500/10 motion-reduce:hover:translate-y-0">
       <div className="overflow-hidden border-b bg-superficie">
         <ImagemItem
           caminho={item.imagem_capa}
           alt={`Foto: ${item.titulo}`}
           icone={item.categoria_icone}
-          className="aspect-[4/3] w-full transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:group-hover:scale-100"
+          className="aspect-[4/3] w-full transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
         />
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-3 sm:p-4">

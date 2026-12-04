@@ -59,7 +59,7 @@ function DialogoDecisao({ denuncia }: { denuncia: DenunciaAdmin }) {
         <DialogTitle>Analisar denúncia</DialogTitle>
         <DialogDescription>
           {MOTIVO_DENUNCIA[denuncia.motivo]} em “{denuncia.item_titulo}”.{' '}
-          <Link to={`/admin/objetos/${denuncia.item_id}`} className="text-primary underline">
+          <Link to={`/admin/objetos/${denuncia.item_id}`} className="text-marca underline">
             Ver o anúncio
           </Link>
         </DialogDescription>
@@ -171,7 +171,7 @@ export function PaginaAdminDenuncias() {
                 </div>
                 <Link
                   to={`/admin/objetos/${d.item_id}`}
-                  className="block truncate font-medium text-primary underline-offset-4 hover:underline"
+                  className="block truncate font-medium text-marca underline-offset-4 hover:underline"
                 >
                   {d.item_titulo}
                 </Link>

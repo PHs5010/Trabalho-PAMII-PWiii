@@ -85,7 +85,7 @@ export function PaginaAdminObjeto() {
           <h1 className="text-4xl leading-tight">{i.titulo}</h1>
           <Link
             to={`/objetos/${i.id}`}
-            className="inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline"
+            className="inline-flex items-center gap-1 text-sm text-marca underline-offset-4 hover:underline"
           >
             Ver página pública <ExternalLink className="size-3.5" />
           </Link>
@@ -215,7 +215,7 @@ export function PaginaAdminObjeto() {
                     <li key={p.id} className="flex items-center justify-between gap-3 py-2">
                       <Link
                         to={`/admin/solicitacoes/${p.id}`}
-                        className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+                        className="text-sm font-medium text-marca underline-offset-4 hover:underline"
                       >
                         {p.solicitante_nome} · {formatarData(p.criado_em)}
                       </Link>
@@ -227,7 +227,7 @@ export function PaginaAdminObjeto() {
               {aprovado && i.status === 'em_devolucao' && (
                 <p className="mt-3 text-sm">
                   Pedido aprovado aguardando retirada:{' '}
-                  <Link to={`/admin/solicitacoes/${aprovado.id}`} className="text-primary underline">
+                  <Link to={`/admin/solicitacoes/${aprovado.id}`} className="text-marca underline">
                     confirmar a entrega
                   </Link>
                   .

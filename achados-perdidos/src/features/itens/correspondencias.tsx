@@ -23,7 +23,7 @@ export function Correspondencias({ itemId, tipo, linkAdmin }: Props) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <Sparkles className="size-4 text-primary" aria-hidden="true" /> Possíveis correspondências
+          <Sparkles className="size-4 text-marca" aria-hidden="true" /> Possíveis correspondências
         </CardTitle>
         <CardDescription>
           {tipo === 'perdido' ? 'Objetos encontrados parecidos com o seu.' : 'Objetos perdidos parecidos com este.'} São
@@ -69,7 +69,7 @@ export function Correspondencias({ itemId, tipo, linkAdmin }: Props) {
                   </details>
                 </div>
                 <div className="shrink-0 text-right">
-                  <span className="text-lg font-bold text-primary">{c.pontos}</span>
+                  <span className="text-lg font-bold text-marca">{c.pontos}</span>
                   <span className="block text-xs text-muted-foreground">de 100</span>
                 </div>
               </li>

@@ -61,6 +61,8 @@ export type ConfiguracoesPublicas = {
   contato_email: string
   contato_telefone: string
   horario_atendimento: string
+  /** Endereço da escola (rodapé e cartão da secretaria, com link para o mapa). */
+  endereco: string
   atualizado_em: string
 }
 
@@ -599,6 +601,7 @@ export type Database = {
           p_contato_email: string
           p_contato_telefone: string
           p_horario_atendimento: string
+          p_endereco?: string
         }
         Returns: undefined
       }

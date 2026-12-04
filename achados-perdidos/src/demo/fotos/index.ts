@@ -6,14 +6,20 @@
  * aparece abaixo da foto na página do objeto e está listado em CREDITOS.md.
  * Como são importadas pelo Vite, as fotos vão junto no build (inclusive no arquivo único).
  */
+import bone from './bone.webp'
+import caboCarregador from './cabo-carregador.webp'
 import caderno from './caderno.webp'
+import calculadora from './calculadora.webp'
 import chaves from './chaves.webp'
 import estojo from './estojo.webp'
 import fone from './fone.webp'
 import garrafaAzul from './garrafa-azul.webp'
 import garrafaTermica from './garrafa-termica.webp'
+import jaqueta from './jaqueta.webp'
 import mochila from './mochila.webp'
 import moletom from './moletom.webp'
+import oculos from './oculos.webp'
+import pendrive from './pendrive.webp'
 
 export type FotoExemplo = { url: string; autor: string; licenca: string; fonte: string }
 
@@ -57,6 +63,32 @@ export const FOTOS_EXEMPLO = {
     autor: 'Ubcule',
     licenca: 'CC BY-SA 4.0',
     fonte: commons('Eastpak_Sugarbush_backpack_black.jpg'),
+  },
+  calculadora: { url: calculadora, autor: 'Mr Yukio', licenca: 'CC BY-SA 4.0', fonte: commons('HP_12C_Platinum.jpg') },
+  oculos: {
+    url: oculos,
+    autor: 'Yapparina',
+    licenca: 'CC0',
+    fonte: commons('Black_Titanium_Frame_Eyeglasses,_JINS_MTF-16S-151B,_1.jpg'),
+  },
+  bone: {
+    url: bone,
+    autor: 'Menswear Market',
+    licenca: 'CC BY 2.0',
+    fonte: commons('Madras_plaid_baseball_cap_by_Polo_Ralph_Lauren.jpg'),
+  },
+  pendrive: {
+    url: pendrive,
+    autor: 'Evan-Amos',
+    licenca: 'Domínio público',
+    fonte: commons('SanDisk-Cruzer-USB-4GB-ThumbDrive.jpg'),
+  },
+  jaqueta: { url: jaqueta, autor: 'NikosLikomitros', licenca: 'CC0', fonte: commons('Jean_jacket.jpg') },
+  'cabo-carregador': {
+    url: caboCarregador,
+    autor: 'Jonatan Svensson Glad',
+    licenca: 'CC BY-SA 4.0',
+    fonte: commons('Black_USB_Phone_Charger.jpg'),
   },
 } satisfies Record<string, FotoExemplo>
 

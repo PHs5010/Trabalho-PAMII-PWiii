@@ -9,7 +9,8 @@ import { Carregando, EstadoErro, EstadoVazio } from '@/components/common/estados
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/contexto'
 import { AcoesAutor } from '@/features/itens/acoes-autor'
-import { listarMeusItens } from '@/features/itens/api'
+import { listarCapas, listarMeusItens } from '@/features/itens/api'
+import { ImagemItem } from '@/features/itens/imagem-item'
 import { useCategorias } from '@/features/itens/consultas'
 import { SeloStatus, SeloTipo } from '@/features/itens/selos'
 import { formatarData } from '@/lib/rotulos'
@@ -24,7 +25,14 @@ export function PaginaMeusObjetos() {
     enabled: Boolean(perfil),
     queryFn: () => listarMeusItens(perfil!.id),
   })
-  const nomeCategoria = (id: number) => categorias?.find((c) => c.id === id)?.nome ?? ''
+  const ids = consulta.data?.map((i) => i.id) ?? []
+  const { data: capas } = useQuery({
+    queryKey: ['meus-itens', 'capas', ids],
+    enabled: ids.length > 0,
+    queryFn: () => listarCapas(ids),
+  })
+  const categoria = (id: number) => categorias?.find((c) => c.id === id)
+  const nomeCategoria = (id: number) => categoria(id)?.nome ?? ''
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-10">
@@ -57,23 +65,31 @@ export function PaginaMeusObjetos() {
         <ul className="divide-y rounded-xl border bg-card">
           {consulta.data.map((item) => (
             <li key={item.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap gap-1.5">
-                  <SeloTipo tipo={item.tipo} />
-                  <SeloStatus status={item.status} />
+              <div className="flex min-w-0 items-center gap-4">
+                <ImagemItem
+                  caminho={capas?.[item.id] ?? null}
+                  alt=""
+                  icone={categoria(item.categoria_id)?.icone}
+                  className="size-16 shrink-0 overflow-hidden rounded-lg border object-cover"
+                />
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap gap-1.5">
+                    <SeloTipo tipo={item.tipo} />
+                    <SeloStatus status={item.status} />
+                  </div>
+                  <Link
+                    to={`/objetos/${item.id}`}
+                    className="block truncate font-medium text-marca underline-offset-4 hover:underline"
+                  >
+                    {item.titulo}
+                  </Link>
+                  <p className="text-sm text-muted-foreground">
+                    {nomeCategoria(item.categoria_id)} · registrado em {formatarData(item.criado_em)}
+                  </p>
+                  {item.status === 'rejeitado' && item.motivo_status && (
+                    <p className="text-sm text-destructive">Motivo: {item.motivo_status}</p>
+                  )}
                 </div>
-                <Link
-                  to={`/objetos/${item.id}`}
-                  className="block truncate font-medium text-primary underline-offset-4 hover:underline"
-                >
-                  {item.titulo}
-                </Link>
-                <p className="text-sm text-muted-foreground">
-                  {nomeCategoria(item.categoria_id)} · registrado em {formatarData(item.criado_em)}
-                </p>
-                {item.status === 'rejeitado' && item.motivo_status && (
-                  <p className="text-sm text-destructive">Motivo: {item.motivo_status}</p>
-                )}
               </div>
               <AcoesAutor id={item.id} tipo={item.tipo} status={item.status} compacto />
             </li>

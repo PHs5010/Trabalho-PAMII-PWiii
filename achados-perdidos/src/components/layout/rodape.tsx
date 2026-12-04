@@ -22,8 +22,8 @@ export function Rodape() {
         <div className="space-y-3">
           <Logo />
           <p className="max-w-sm text-sm leading-relaxed text-rodape-muted">
-            Plataforma escolar para registrar, buscar e devolver objetos perdidos. Projeto de TCC com o tema “Como
-            ajudar a escola usando a tecnologia”.
+            Plataforma da escola para registrar, buscar e devolver objetos perdidos, com a secretaria conferindo cada
+            entrega.
           </p>
         </div>
         <section aria-labelledby="rodape-secretaria">
@@ -48,9 +48,12 @@ export function Rodape() {
         </nav>
       </div>
       <div className="border-t">
-        <p className="mx-auto max-w-6xl px-4 py-4 text-xs text-rodape-muted">
-          Nunca publique documentos, fotos de pessoas ou dados pessoais nos anúncios. Dúvidas? Fale com a secretaria.
-        </p>
+        <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 text-xs text-rodape-muted sm:flex-row sm:justify-between sm:gap-4">
+          <p>
+            Nunca publique documentos, fotos de pessoas ou dados pessoais nos anúncios. Dúvidas? Fale com a secretaria.
+          </p>
+          <p className="shrink-0">Criado como projeto de TCC: “Como ajudar a escola usando a tecnologia”.</p>
+        </div>
       </div>
     </footer>
   )

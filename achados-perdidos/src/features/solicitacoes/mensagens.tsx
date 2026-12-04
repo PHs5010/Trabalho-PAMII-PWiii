@@ -21,11 +21,11 @@ export function Mensagens({ mensagens, perspectiva }: Props) {
               minha ? 'ml-auto bg-primary text-primary-foreground' : 'bg-muted',
             )}
           >
-            <p className="text-xs font-medium opacity-80">
+            <p className="text-xs font-medium opacity-90">
               {m.do_admin ? 'Administração' : perspectiva === 'admin' ? 'Solicitante' : 'Você'}
             </p>
             <p className="whitespace-pre-line">{m.mensagem}</p>
-            <p className="mt-1 text-[11px] opacity-70">{formatarDataHora(m.criado_em)}</p>
+            <p className="mt-1 text-[11px] opacity-90">{formatarDataHora(m.criado_em)}</p>
           </li>
         )
       })}

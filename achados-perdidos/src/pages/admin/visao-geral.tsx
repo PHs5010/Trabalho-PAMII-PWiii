@@ -44,10 +44,7 @@ export function PaginaAdminVisaoGeral() {
               )}
             >
               <span
-                className={cn(
-                  'text-3xl leading-none font-bold',
-                  c.valor > 0 ? 'text-primary' : 'text-muted-foreground',
-                )}
+                className={cn('text-3xl leading-none font-bold', c.valor > 0 ? 'text-marca' : 'text-muted-foreground')}
               >
                 {c.valor}
               </span>

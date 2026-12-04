@@ -35,14 +35,14 @@ export function PaginaRecuperarSenha() {
       titulo="Recuperar senha"
       descricao="Enviaremos um link para você criar uma nova senha."
       rodape={
-        <Link to="/entrar" className="font-medium text-primary underline-offset-4 hover:underline">
+        <Link to="/entrar" className="font-medium text-marca underline-offset-4 hover:underline">
           Voltar para o login
         </Link>
       }
     >
       {enviado ? (
         <div className="flex flex-col items-center gap-3 text-center" role="status">
-          <MailCheck className="size-12 text-primary" aria-hidden="true" />
+          <MailCheck className="size-12 text-marca" aria-hidden="true" />
           <p>
             Se houver uma conta com este e-mail, você receberá o link em instantes. Verifique também a caixa de spam.
           </p>
