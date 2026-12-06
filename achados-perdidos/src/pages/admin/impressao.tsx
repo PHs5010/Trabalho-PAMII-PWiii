@@ -8,6 +8,7 @@ import { useCallback, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Printer, QrCode as IconeQr, Tags } from 'lucide-react'
 import { CabecalhoPagina } from '@/components/common/cabecalho-pagina'
+import { SimboloLogo } from '@/components/layout/logo'
 import { Carregando, EstadoErro, EstadoVazio } from '@/components/common/estados'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -35,6 +36,7 @@ function Cartaz() {
   return (
     <div className="flex min-h-[260mm] flex-col items-center justify-between gap-8 rounded-3xl border-4 border-[#4f46e5] p-10 text-center">
       <div className="space-y-3">
+        <SimboloLogo className="mx-auto size-20" />
         <p className="text-sm font-semibold tracking-[0.2em] text-[#4f46e5] uppercase">
           Achados & Perdidos{escola ? ` · ${escola}` : ''}
         </p>

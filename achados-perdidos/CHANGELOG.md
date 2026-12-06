@@ -2,6 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.11.0] — 2026-12-05
+
+Logo própria.
+
+### Adicionado
+
+- Logo do Achados & Perdidos: uma lupa que encontra a etiqueta de um objeto, no degradê índigo → violeta
+  com detalhe âmbar. Aparece no topo e no rodapé do site (componente `SimboloLogo` em
+  `components/layout/logo.tsx`), na aba do navegador (`public/favicon.svg`), no ícone do aplicativo no
+  celular (`public/icones`), no cartaz com QR Code e no relatório mensal em PDF.
+
 ## [1.10.1] — 2026-12-04
 
 Código mais fácil de ler e documentação em dia.

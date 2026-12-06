@@ -7,6 +7,7 @@ import { useCallback, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { FileText } from 'lucide-react'
 import { toast } from 'sonner'
+import { SimboloLogo } from '@/components/layout/logo'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useConfiguracoes } from '@/features/config/use-configuracoes'
@@ -48,12 +49,15 @@ function Relatorio({ dados }: { dados: Dados }) {
   return (
     <article className="space-y-5 text-sm">
       <header className="flex items-end justify-between border-b-4 border-[#4f46e5] pb-3">
-        <div>
-          <p className="text-xs font-semibold tracking-[0.18em] text-[#4f46e5] uppercase">Achados & Perdidos</p>
-          <h1 className="text-2xl font-bold">
-            Relatório de {nomeMes(m)} de {ano}
-          </h1>
-          <p>{c && c.nome_instituicao !== 'Escola' ? c.nome_instituicao : 'Escola'}</p>
+        <div className="flex items-center gap-3">
+          <SimboloLogo className="size-12 shrink-0" />
+          <div>
+            <p className="text-xs font-semibold tracking-[0.18em] text-[#4f46e5] uppercase">Achados & Perdidos</p>
+            <h1 className="text-2xl font-bold">
+              Relatório de {nomeMes(m)} de {ano}
+            </h1>
+            <p>{c && c.nome_instituicao !== 'Escola' ? c.nome_instituicao : 'Escola'}</p>
+          </div>
         </div>
         <p className="text-right text-xs">
           Período: {formatarData(dados.inicio)} a {formatarData(dados.fim)}
